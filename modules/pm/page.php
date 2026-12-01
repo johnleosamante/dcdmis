@@ -54,8 +54,7 @@ messageAlert($showAlert, $message, $success);
         <p class="mb-2">The IPCRF database tables have not been created yet. Please run the SQL schema file to set up the required tables.</p>
         <hr>
         <p class="mb-0 small">
-            <strong>File location:</strong> <code>c:\xampp\htdocs\depeddipolog\public\pm_schema.sql</code><br>
-            Import this file using phpMyAdmin or MySQL command line.
+            Please contact your system administrator to import the IPCRF database schema.
         </p>
     </div>
 <?php else: ?>
@@ -160,16 +159,11 @@ messageAlert($showAlert, $message, $success);
 <!-- My IPCRF Section -->
 <div class="card border-left-primary shadow mb-4">
     <div class="card-header py-3">
-        <div class="d-sm-flex align-items-center justify-content-between">
-            <h6 class="m-0 font-weight-bold text-primary text-uppercase">
-                <i class="fas fa-file-alt mr-1"></i> My IPCRF
-            </h6>
-            <?php if ($activeCycle && !$currentIpcrf): ?>
-                <a href="<?= customUri('pis', 'Create IPCRF', $employeeId) ?>" class="btn btn-primary btn-sm">
-                    <i class="fas fa-plus fa-sm mr-1"></i> Create IPCRF
-                </a>
-            <?php endif; ?>
-        </div>
+        <?php if ($activeCycle && !$currentIpcrf) {
+            contentTitleWithLink('My IPCRF', customUri('pis', 'Create IPCRF', $employeeId), 'Create IPCRF', 'fa-plus', 'primary');
+        } else {
+            contentTitle('My IPCRF');
+        } ?>
     </div>
     <div class="card-body">
         <?php if (empty($myIpcrfList)): ?>
@@ -225,9 +219,7 @@ messageAlert($showAlert, $message, $success);
 <?php if (!empty($rateeList)): ?>
     <div class="card border-left-success shadow mb-4">
         <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-success text-uppercase">
-                <i class="fas fa-user-check mr-1"></i> Ratees for Review (As Rater)
-            </h6>
+            <?php contentTitle('Ratees for Review (As Rater)') ?>
         </div>
         <div class="card-body">
             <div class="table-responsive">
