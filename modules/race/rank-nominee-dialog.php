@@ -96,8 +96,9 @@ $isAdmin = raceAccessLevel($userId) === 'admin';
                         </tbody>
                         <tfoot>
                             <tr class="font-weight-bold table-active">
-                                <td colspan="2" class="text-right">Total Score:</td>
-                                <td class="text-center" id="total-score-display"><?= e(number_format($totalScore, 2)) ?></td>
+                                <th></th>
+                                <th class="text-right">Total Score:</th>
+                                <th class="text-center" id="total-score-display"><?= e(number_format($totalScore, 2)) ?></th>
                             </tr>
                         </tfoot>
                     </table>

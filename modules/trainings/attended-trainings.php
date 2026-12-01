@@ -1,6 +1,6 @@
 <?php
 // modules/trainings/attended-trainings.php
-if (!$isPis && !$isHrmis && !$isHrtdms) {
+if (!$isPis && !$isHrmis && !$isHrtdms && !$isHrmSuite) {
     require_once(root() . '/modules/error/403.php');
     return;
 }
@@ -17,31 +17,38 @@ if ($schoolInfo && $employeeId > 0) {
 }
 
 $userPositionId = null;
-if ($isPis) {
+if ($isPis || $isHrmSuite) {
     if (!function_exists('position')) {
         require_once(root() . '/includes/database/position.php');
     }
     $userPosition = position($userId);
     $userPositionId = $userPosition['position_id'] ?? null;
 }
-$isAllowedHigherPosition = $isPis && (in_array($userPositionId, $allowedMonitoringPositions, true) || $isICT);
+$isAllowedHigherPosition = $isHrmSuite && (in_array($userPositionId, $allowedMonitoringPositions, true) || $isICT);
 
-if ($isPis && $userId !== $employeeId && !$isHeadOfThisEmployee && !$isAllowedHigherPosition) {
+if (($isPis || $isHrmSuite) && $userId !== $employeeId && !$isHeadOfThisEmployee && !$isAllowedHigherPosition) {
     require_once(root() . '/modules/error/no-results-found.php');
     return;
 }
 
 $employee = employee($employeeId);
 $employeeName = $schoolId = $schoolName = '';
+$filterYear = isset($_GET['year']) && ctype_digit((string) $_GET['year']) ? (int) $_GET['year'] : null;
 
 if ($employee) {
     $employeeId = $employee['id'];
     $employeeName = strtoupper(toName($employee['last_name'], $employee['first_name'], $employee['middle_name'], $employee['name_extension']));
-    $schoolId = station($employeeId)['station_id'];
-    $schoolName = schoolById($schoolId)['name'];
+    $empStationRow = station($employeeId);
+    $schoolId = $empStationRow['station_id'] ?? '';
+    $schoolRow = $schoolId ? schoolById($schoolId) : null;
+    $schoolName = $schoolRow['name'] ?? '';
 } else {
     require_once(root() . '/modules/error/no-results-found.php');
     return;
+}
+
+if (!function_exists('attendedTrainings')) {
+    require_once(root() . '/includes/database/learning-development.php');
 }
 
 messageAlert($showAlert, $message, $success);
@@ -51,7 +58,13 @@ messageAlert($showAlert, $message, $success);
     <nav class="d-flex align-items-center flex-row m-0">
         <ol class="breadcrumb m-0 p-0 bg-transparent">
             <li class="breadcrumb-item"><a href="<?= uri() . '/' . $activeApp ?>">Dashboard</a></li>
-            <?php if ($isHrtdms): ?>
+            <?php if ($filterYear !== null && ($isHrtdms || $isHrmSuite)): ?>
+                <?php if ($isHrmSuite): ?>
+                    <li class="breadcrumb-item"><a href="<?= customUri('hrmsuite', 'Learning and Development') ?>">Learning and Development</a></li>
+                <?php endif ?>
+                <li class="breadcrumb-item"><a href="<?= customUri($activeApp, 'Trained Employees') . '&year=' . $filterYear ?>">Trained Employees (<?= $filterYear ?>)</a></li>
+                <li class="breadcrumb-item active"><?= e($employeeName) ?></li>
+            <?php elseif ($isHrtdms): ?>
                 <li class="breadcrumb-item"><a href="<?= customUri($activeApp, 'Schools') ?>">Schools</a></li>
                 <li class="breadcrumb-item"><a
                         href="<?= customUri($activeApp, 'School Information', $schoolId) ?>"><?= e($schoolName) ?></a></li>
@@ -71,12 +84,20 @@ if ($isHrmis) {
 
 <div class="card border-left-primary shadow mb-4">
     <div class="card-header py-3">
-        <?php if ($isPis) {
-            contentTitleWithLink("Trainings : {$employeeName}", uri() . '/pis');
+        <?php
+        $cardTitle = "Trainings : {$employeeName}" . ($filterYear !== null ? " ({$filterYear})" : '');
+        if ($filterYear !== null && ($isHrtdms || $isHrmSuite)) {
+            contentTitleWithActions($cardTitle, function () use ($activeApp, $employeeId, $filterYear) {
+                linkButtonSplit(customUri($activeApp, 'Trainings', $employeeId), 'View All Years', 'fa-list', 'View trainings across all years', 'info');
+                echo ' ';
+                linkButtonSplit(customUri($activeApp, 'Trained Employees') . '&year=' . $filterYear, 'Back', 'fa-arrow-circle-left', 'Back to Trained Employees', 'primary');
+            });
+        } elseif ($isPis) {
+            contentTitleWithLink($cardTitle, uri() . '/' . $activeApp);
         } elseif ($isHrtdms) {
-            contentTitleWithLink("Trainings : {$employeeName}", customUri($activeApp, 'School Information', $schoolId));
+            contentTitleWithLink($cardTitle, customUri($activeApp, 'School Information', $schoolId));
         } else {
-            contentTitle("Trainings : {$employeeName}");
+            contentTitle($cardTitle);
         } ?>
     </div>
 
@@ -99,7 +120,7 @@ if ($isHrmis) {
 
                 <tbody>
                     <?php
-                    $trainings = attendedTrainings($employeeId);
+                    $trainings = attendedTrainings($employeeId, $filterYear);
                     foreach ($trainings as $training): ?>
                         <tr class="text-uppercase">
                             <td class="align-middle"><?= e($training['title']) ?></td>
@@ -113,7 +134,7 @@ if ($isHrmis) {
                                 <?php if ($training['has_certificate']): ?>
                                     <div class="dropdown no-arrow">
                                         <?php dropdownEllipsis() ?>
-                                        <div class="dropdown-menu dropdown-menu-righ shadow animated--fade-in">
+                                        <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in">
                                             <?php
                                             linkDropdownItem(customUri('print', 'Certificate of Participation', $training['id']) . '&p=' . encode($employeeId), 'Participation', 'fa-star', 'Certificate of Participation', true);
                                             linkDropdownItem(customUri('print', 'Certificate of Appearance', $training['id']) . '&p=' . encode($employeeId), 'Appearance', 'fa-stamp', 'Certificate of Appearance', true);

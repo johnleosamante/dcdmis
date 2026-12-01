@@ -17,7 +17,8 @@ if (!function_exists('position')) {
     require_once(root() . '/includes/database/position.php');
 }
 $userPosition = position($userId);
-$isAllowedHigherPosition = ($activeApp === 'pis') && (in_array($userPositionId, $allowedMonitoringPositions ?? [], true) || !empty($isICT));
+$userPositionId = $userPosition['position_id'] ?? null;
+$isAllowedHigherPosition = ($activeApp === 'hrmsuite') && (in_array($userPositionId, $allowedMonitoringPositions ?? [], true) || !empty($isICT));
 
 if (!$userId || (raceAccessLevel($userId) === 'none' && !$isAllowedHigherPosition)) {
     http_response_code(403);
