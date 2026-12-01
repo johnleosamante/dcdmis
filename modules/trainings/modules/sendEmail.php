@@ -1,15 +1,15 @@
 <?php
-session_start();
-require_once('../../../includes/config.php');
+require_once __DIR__ . '/../../../includes/function.php';
+require_once(root() . '/includes/database/database.php');
+require_once(root() . '/includes/database/account.php');
 
 header('Content-Type: application/json');
 
-$mysqli = new mysqli(HOSTNAME, USER, PASSWORD, DATABASE);
-
-if ($mysqli->connect_error) {
+if (empty($userId) || !userRole($userId, 'hrtdms')) {
+    http_response_code(403);
     echo json_encode([
         "status" => "error",
-        "message" => "Database connection failed"
+        "message" => "Unauthorized access."
     ]);
     exit;
 }
@@ -38,15 +38,18 @@ if (!$attendance_id || !$email) {
     exit;
 }
 
-$stmt = $mysqli->prepare("
-    SELECT first_name, middle_name, last_name
-    FROM employees
-    WHERE id = ?
-");
+$emp = find(
+    "SELECT first_name, middle_name, last_name FROM employees WHERE id = ? LIMIT 1",
+    [(int) $employeeID]
+);
 
-$stmt->bind_param("i", $employeeID);
-$stmt->execute();
-$emp = $stmt->get_result()->fetch_assoc();
+if (!$emp) {
+    echo json_encode([
+        "status" => "error",
+        "message" => "Employee not found"
+    ]);
+    exit;
+}
 
 $employeeName = strtoupper(trim(
     $emp['first_name'] . ' ' .
@@ -54,15 +57,10 @@ $employeeName = strtoupper(trim(
     $emp['last_name']
 ));
 
-$stmt = $mysqli->prepare("
-    SELECT title
-    FROM trainings
-    WHERE id = ?
-");
-
-$stmt->bind_param("s", $trainingID);
-$stmt->execute();
-$training = $stmt->get_result()->fetch_assoc();
+$training = find(
+    "SELECT title FROM trainings WHERE id = ? LIMIT 1",
+    [$trainingID]
+);
 $title = $training['title'] ?? 'Training';
 
 $certificate = 'https://depeddipolog.com/print/?&v=' . urlencode(base64_encode("Certificate of Participation")) . '&id=' . urlencode(base64_encode($trainingID)) . '&p=' . urlencode(base64_encode($employeeID));
@@ -108,15 +106,7 @@ EOT;
 
     $mail->send();
 
-    // UPDATE DATABASE (IMPORTANT FIX)
-    $stmt = $mysqli->prepare("
-        UPDATE training_attendees
-        SET is_mail = 1
-        WHERE id = ?
-    ");
-
-    $stmt->bind_param("i", $attendance_id);
-    $stmt->execute();
+    execute("UPDATE training_attendees SET is_mail = 1 WHERE id = ?", [(int) $attendance_id]);
 
     echo json_encode([
         "status" => "success",
