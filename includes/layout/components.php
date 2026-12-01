@@ -242,8 +242,8 @@ function sidebarMenuItem($link, $title, $icon, $condition = false, $counter = nu
 { ?>
     <li class="nav-item <?= $condition ? ' active' : '' ?>">
         <a class="nav-link d-flex align-items-center justify-content-between" href="<?= e($link) ?>">
-            <div class="menu-item">
-                <i class="fas fa-fw <?= e($icon) ?>"></i>
+            <div class="menu-item d-flex align-items-center">
+                <i class="fas fa-fw <?= e($icon) ?> flex-shrink-0 mr-2"></i>
                 <span>
                     <?= e($title);
                     if ($newFeature) {
@@ -252,7 +252,7 @@ function sidebarMenuItem($link, $title, $icon, $condition = false, $counter = nu
                 </span>
             </div>
             <?php if ($counter !== null): ?>
-                <span class="bg-dark px-2 rounded-pill font-weight-bold"><?= e($counter) ?></span>
+                <span class="bg-dark px-2 rounded-pill font-weight-bold ml-2"><?= e($counter) ?></span>
             <?php endif ?>
         </a>
     </li>
