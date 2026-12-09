@@ -27,8 +27,9 @@ $showMonitoringTools = (dtsUser($userId) && (station($userId)['station_id'] ?? n
 $userPositionId = position($userId)['position_id'] ?? null;
 $showOverview = in_array($userPositionId, $allowedMonitoringPositions, true) || $isICT;
 $showCfsManagement = canManageCallForSubmissions($userId, $stationId, $code);
+$canReviewOutcomes = canReviewProjectOutcomes($userId, $stationId, $code);
 
-if ($showMonitoringTools || $showOverview || $showCfsManagement) {
+if ($showMonitoringTools || $showOverview || $showCfsManagement || $canReviewOutcomes) {
     sidebarDivider();
 
     if ($showCfsManagement) {
@@ -36,6 +37,14 @@ if ($showMonitoringTools || $showOverview || $showCfsManagement) {
             customUri('primedx', 'Call for Submissions'),
             'Call for Submissions',
             'fa-inbox'
+        );
+    }
+
+    if ($canReviewOutcomes) {
+        sidebarMenuItem(
+            customUri('primedx', 'Outcome Evaluation'),
+            'Outcome Evaluation',
+            'fa-clipboard-check'
         );
     }
 

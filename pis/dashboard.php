@@ -28,12 +28,16 @@ contentTitle('Dashboard');
     </div>
 <?php endif; ?>
 
-<?php if ($showMonitoringTools || $showOverview || $showCfsManagement): ?>
+<?php if ($showMonitoringTools || $showOverview || $showCfsManagement || $canReviewOutcomes): ?>
     <hr class="mt-0">
     <div class="row mt-4">
         <?php
         if ($showCfsManagement) {
             card('Call for Submissions', customUri('primedx', 'Call for Submissions'), 'fa-inbox', 'primary');
+        }
+
+        if ($canReviewOutcomes) {
+            card('Outcome Evaluation', customUri('primedx', 'Outcome Evaluation'), 'fa-clipboard-check', 'warning');
         }
 
         if ($isSchoolHead) {
