@@ -148,8 +148,12 @@ $displayPhoto = file_exists(root() . '/' . $user['profile_picture']) ? uri() . '
                 }
 
                 require_once(root() . '/includes/database/call-for-submission.php');
-                if (canManageCallForSubmissions($userId, $stationId, $code) || (bool) schoolByHead($userId, DIVISION_ID)) {
-                    linkDropdownItem(uri() . '/primedx', 'PRIME-DX', 'fa-inbox', 'PRIME-DX Call for Submissions');
+                if (
+                    canManageCallForSubmissions($userId, $stationId, $code)
+                    || (bool) schoolByHead($userId, DIVISION_ID)
+                    || canReviewProjectOutcomes($userId, $stationId, $code)
+                ) {
+                    linkDropdownItem(uri() . '/primedx', 'PRIME-DX', 'fa-inbox', 'PRIME-DX');
                 }
 
                 if (in_array($position['position_id'] ?? null, $allowedMonitoringPositions, true) || $isICT) {
