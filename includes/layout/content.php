@@ -312,6 +312,18 @@ if (!isset($url) || $url === 'dashboard') {
         case 'My Submissions':
             $file = 'call-for-submission/school-page';
             break;
+        case 'Outcome Evaluation':
+        case 'Project Outcome Evaluation':
+            $file = 'call-for-submission/outcome-review';
+            break;
+        case 'Project Progress Monitoring':
+        case 'Progress Monitoring':
+            $file = 'call-for-submission/progress-monitoring';
+            break;
+        case 'Agenda Details':
+        case 'Agenda':
+            $file = 'call-for-submission/agenda-details';
+            break;
         case 'Workforce Diversity - Gender':
         case 'Workforce Diversity - Category':
         case 'Workforce Diversity - Category by Gender':
