@@ -1,6 +1,8 @@
 <?php
 // modules/sections/save-section-dialog.php
 require_once('../../includes/function.php');
+require_once(root() . '/includes/auth/modal-guard.php');
+requireModalRoles(['dmis', 'hrmis', 'hrtdms'], 'Only authorized Division administrators can manage sections.');
 require_once(root() . '/includes/string.php');
 require_once(root() . '/includes/database/database.php');
 require_once(root() . '/includes/database/employee.php');

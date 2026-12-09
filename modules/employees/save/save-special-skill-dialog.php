@@ -1,6 +1,8 @@
 <?php
 // modules/employees/save/save-special-skill-dialog.php
 require_once('../../../includes/function.php');
+require_once(root() . '/includes/auth/modal-guard.php');
+requireModalEmployeeAccess(isset($_GET['e']) ? trim((string) decipher($_GET['e'])) : null, ['hrmis']);
 require_once(root() . '/includes/database/database.php');
 require_once(root() . '/includes/database/special-skill.php');
 require_once(root() . '/includes/layout/components.php');

@@ -1,6 +1,8 @@
 <?php
 // logout/logout-dialog.php
 require_once('../../includes/function.php');
+require_once(root() . '/includes/auth/modal-guard.php');
+requireModalAuth(['allow_change_password' => true]);
 require_once(root() . '/includes/layout/components.php');
 
 $modalTitle = 'Logout';

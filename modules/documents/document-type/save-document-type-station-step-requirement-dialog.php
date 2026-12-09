@@ -1,6 +1,8 @@
 <?php
 // modules/documents/document-type/save-document-type-station-step-requirement-dialog.php
 require_once('../../../includes/function.php');
+require_once(root() . '/includes/auth/modal-guard.php');
+requireModalRoles(['dts_admin'], 'Only authorized Records, Admin, or ICT personnel can manage document types.');
 require_once(root() . '/includes/string.php');
 require_once(root() . '/includes/database/database.php');
 require_once(root() . '/includes/database/document.php');

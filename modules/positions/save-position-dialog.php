@@ -1,6 +1,8 @@
 <?php
 // modules/positions/save-position-dialog.php
 require_once '../../includes/function.php';
+require_once(root() . '/includes/auth/modal-guard.php');
+requireModalRoles(['hrmis_personnel'], 'Only authorized HRMIS Personnel/ICT staff can manage positions and plantilla items.');
 require_once root() . '/includes/database/database.php';
 require_once root() . '/includes/database/position.php';
 require_once root() . '/includes/layout/components.php';

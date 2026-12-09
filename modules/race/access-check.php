@@ -2,6 +2,8 @@
 // modules/race/access-check.php
 // Shared access guard for RACE AJAX-loaded dialogs
 require_once('../../includes/function.php');
+require_once(root() . '/includes/auth/modal-guard.php');
+requireModalAuth();
 require_once(root() . '/includes/database/database.php');
 require_once(root() . '/includes/database/account.php');
 require_once(root() . '/includes/database/position.php');
