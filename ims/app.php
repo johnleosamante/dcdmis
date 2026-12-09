@@ -1338,6 +1338,73 @@ if (isset($_POST['delete-supplier'])) {
     }
 }
 
+// ========== RCPPE ==========
+
+if (isset($_POST['save-rcppe'])) {
+    $article = trim($_POST['article'] ?? '');
+    $description = trim($_POST['description'] ?? '');
+    $propertyNumber = trim($_POST['property_number'] ?? '');
+    $unit = trim($_POST['unit'] ?? '');
+    $unitValue = (float) ($_POST['unit_value'] ?? 0);
+    $balPerCard = (int) ($_POST['bal_per_card'] ?? 0);
+    $onHandCount = (int) ($_POST['on_hand_count'] ?? 0);
+    $shortage = (int) ($_POST['shortage'] ?? 0);
+    $location = trim($_POST['location'] ?? '');
+    $accountablePerson = trim($_POST['accountable_person'] ?? '');
+    $remarks = trim($_POST['remarks'] ?? '');
+    $sortOrder = (int) ($_POST['sort_order'] ?? 0);
+    $showAlert = true;
+    $success = false;
+
+    if (!imsIsStaff()) {
+        $message = 'You do not have permission to add RCPPE records.';
+        return;
+    }
+    if ($article === '') {
+        $message = 'Article is required.';
+        return;
+    }
+    if ($description === '') {
+        $message = 'Description is required.';
+        return;
+    }
+    if ($unitValue < 0) {
+        $message = 'Unit value cannot be negative.';
+        return;
+    }
+    if ($balPerCard < 0 || $onHandCount < 0 || $shortage < 0) {
+        $message = 'Balances and quantities cannot be negative.';
+        return;
+    }
+    if ($sortOrder < 0) {
+        $sortOrder = 0;
+    }
+
+    $result = insert('rcppe_items', [
+        'sort_order' => $sortOrder,
+        'article' => $article,
+        'description' => $description,
+        'property_number' => $propertyNumber,
+        'unit' => $unit,
+        'unit_value' => $unitValue,
+        'bal_per_card' => $balPerCard,
+        'on_hand_count' => $onHandCount,
+        'shortage' => $shortage,
+        'location' => $location,
+        'accountable_person' => $accountablePerson,
+        'remarks' => $remarks,
+    ]);
+
+    if ($result === false) {
+        $message = 'The RCPPE record could not be saved.';
+        return;
+    }
+
+    createSystemLog($stationId, $userId, 'Added RCPPE record', $result, clientIp());
+    $_SESSION["{$prefix}stock_flash"] = ['success' => true, 'message' => 'RCPPE record added successfully.'];
+    redirect(imsUri('RCPPE'));
+}
+
 // ========== Stock and Inventory ==========
 
 if (isset($_POST['save-pr'])) {
