@@ -362,10 +362,14 @@ function modalDropdownItem($link, $text, $icon, $title = '', $newFeature = false
     </a>
 <?php }
 
-function dropdownEllipsis()
+function dropdownEllipsis($icon = 'fa-ellipsis-v', $label = null)
 { ?>
-    <a class="dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-        <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-600"></i>
+    <a class="dropdown-toggle text-decoration-none" href="#" role="button" data-toggle="dropdown" aria-haspopup="true"
+        aria-expanded="false">
+        <span class="text-gray-600">
+            <?= $label !== null ? "<span class='mr-1 text-capitalize'>{$label}</span>" : '' ?><i
+                class="fas <?= $icon ?> fa-sm fa-fw"></i>
+        </span>
     </a>
 <?php }
 
@@ -379,31 +383,37 @@ function modalHeader($title)
 <?php }
 
 function modalConfirmDelete($message, $title = 'Delete', $buttonName = 'Delete', $verifier = null, $dataVerifier = null)
-{ ?>
+{
+    $isErrorNotice = ($verifier === null && $dataVerifier === null && $buttonName === 'Delete');
+    ?>
     <div class="modal-dialog">
         <div class="modal-content">
-            <?php modalHeader($title) ?>
+            <?php modalHeader($isErrorNotice && $title === 'Delete' ? 'Notice' : $title) ?>
 
             <div class="modal-body">
                 <?= e($message) ?>
             </div>
 
             <div class="modal-footer">
-                <form action="" method="POST" role="form">
-                    <?= csrf_field(); ?>
-                    <input type="hidden" name="verifier" value="<?= e($verifier) ?>">
-                    <input type="hidden" name="data-verifier" value="<?= e($dataVerifier) ?>">
-                    <input type="submit" class="btn btn-danger" name="<?= e($buttonName) ?>" value="Yes, Continue">
-                    <?php cancelModalButton() ?>
-                </form>
+                <?php if ($isErrorNotice): ?>
+                    <?php cancelModalButton('Close') ?>
+                <?php else: ?>
+                    <form action="" method="POST" role="form">
+                        <?= csrf_field(); ?>
+                        <input type="hidden" name="verifier" value="<?= e($verifier) ?>">
+                        <input type="hidden" name="data-verifier" value="<?= e($dataVerifier) ?>">
+                        <input type="submit" class="btn btn-danger" name="<?= e($buttonName) ?>" value="Yes, Continue">
+                        <?php cancelModalButton() ?>
+                    </form>
+                <?php endif; ?>
             </div>
         </div>
     </div>
 <?php }
 
-function cancelModalButton()
+function cancelModalButton($label = 'Cancel')
 { ?>
-    <button id="cancel-modal-button" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+    <button id="cancel-modal-button" type="button" class="btn btn-secondary" data-dismiss="modal"><?= e($label) ?></button>
 <?php }
 
 function missingAlert($text, $icon = 'fa-times-circle', $color = 'text-danger')
