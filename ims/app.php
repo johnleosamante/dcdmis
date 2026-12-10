@@ -15,6 +15,10 @@ if (isset($_SESSION["{$prefix}stock_flash"])) {
     unset($_SESSION["{$prefix}stock_flash"]);
 }
 
+if (isset($_SESSION["{$prefix}change_password"])) {
+    redirect("{$baseUri}/login/change");
+}
+
 if (isset($_POST['primary-search-button'])) {
     redirect(customUri('ims', 'Stock and Inventory', sanitize($_POST['primary-search-text'])));
 }
@@ -22,6 +26,7 @@ if (isset($_POST['primary-search-button'])) {
 // ========== Suppliers ==========
 
 if (isset($_POST['save-supplier'])) {
+    requireImsStaff();
     $name = trim($_POST['name'] ?? '');
     $address = trim($_POST['address'] ?? '');
     $contact = trim($_POST['contact'] ?? '');
@@ -55,6 +60,7 @@ if (isset($_POST['save-supplier'])) {
 }
 
 if (isset($_POST['delete-supplier'])) {
+    requireImsStaff();
     $deleteId = (int) sanitize(decipher($_POST['verifier'] ?? ''));
     $showAlert = true;
     $success = false;
@@ -136,11 +142,12 @@ if (isset($_POST['save-pr'])) {
     }
 
     createSystemLog($stationId, $userId, 'Created purchase request', $result, clientIp());
-    $_SESSION["{$prefix}ims_flash"] = ['success' => true, 'message' => "Purchase request {$prNo} created successfully."];
+    $_SESSION["{$prefix}stock_flash"] = ['success' => true, 'message' => "Purchase request {$prNo} created successfully."];
     redirect(customUri('ims', 'Purchase Requests'));
 }
 
 if (isset($_POST['add-item-unit'])) {
+    requireImsStaff();
     $itemId = (int) sanitize(decipher($_POST['item_id_id'] ?? ''));
     $unit = strtolower(trim($_POST['new_unit'] ?? ''));
     $pcs = (int) ($_POST['new_pcs'] ?? 1);
@@ -177,6 +184,7 @@ if (isset($_POST['add-item-unit'])) {
 }
 
 if (isset($_POST['remove-item-unit'])) {
+    requireImsStaff();
     $unitId = (int) sanitize(decipher($_POST['item_unit_id'] ?? ''));
     $showAlert = true;
     $success = false;
@@ -198,6 +206,7 @@ if (isset($_POST['remove-item-unit'])) {
 }
 
 if (isset($_POST['save-item'])) {
+    requireImsStaff();
     $editId = !empty($_POST['item_id']) ? (int) sanitize(decipher($_POST['item_id'])) : 0;
     $showAlert = true;
     $success = false;
@@ -344,6 +353,7 @@ if (isset($_POST['save-item'])) {
 }
 
 if (isset($_POST['delete-item'])) {
+    requireImsStaff();
     $deleteId = !empty($_POST['verifier']) ? (int) sanitize(decipher($_POST['verifier'])) : 0;
     $showAlert = true;
     $success = false;
@@ -485,6 +495,7 @@ if (isset($_POST['save-ris'])) {
 // ========== Purchase Order ==========
 
 if (isset($_POST['generate-po'])) {
+    requireImsStaff();
     $prId = (int) sanitize(decipher($_POST['pr_id'] ?? null));
     $showAlert = true;
     $success = false;
@@ -514,6 +525,7 @@ if (isset($_POST['generate-po'])) {
 // ========== Inspection and Acceptance Report ==========
 
 if (isset($_POST['save-iar'])) {
+    requireImsStaff();
     $risId = (int) sanitize(decipher($_POST['ris_id'] ?? null));
     $itemsInput = $_POST['items'] ?? [];
     $inspectorName = trim($_POST['inspector_name'] ?? '');
@@ -642,6 +654,7 @@ if (isset($_POST['save-iar'])) {
 
 // Disapprove an out-of-stock RIS item
 if (isset($_POST['disapprove-ris-item'])) {
+    requireImsStaff();
     $detailId = (int) sanitize(decipher($_POST['disapprove-ris-item'] ?? null));
     $showAlert = true;
     $success = false;
@@ -678,6 +691,7 @@ if (isset($_POST['disapprove-ris-item'])) {
 
 // Issue an in-stock pending RIS item (release stock to the requester)
 if (isset($_POST['issue-ris-item'])) {
+    requireImsStaff();
     $detailId = (int) sanitize(decipher($_POST['issue-ris-item'] ?? null));
     $showAlert = true;
     $success = false;
@@ -774,6 +788,7 @@ if (isset($_POST['issue-ris-item'])) {
 
 // Approve a disapproved RIS item via MOOE (creates a purchase request)
 if (isset($_POST['approve-mooe-ris-item'])) {
+    requireImsStaff();
     $detailId = (int) sanitize(decipher($_POST['approve-mooe-ris-item'] ?? null));
     $showAlert = true;
     $success = false;
@@ -839,6 +854,7 @@ if (isset($_POST['approve-mooe-ris-item'])) {
 
 // Save physical count adjustments: update recorded quantity to the actual count.
 if (isset($_POST['save-physical-count'])) {
+    requireImsStaff();
     $actualCounts = $_POST['actual_count'] ?? [];
     $remarks = $_POST['remarks'] ?? [];
     $showAlert = true;

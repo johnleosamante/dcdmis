@@ -36,15 +36,6 @@ if (!isset($url) || $url === 'dashboard') {
         case 'Edit Document':
             $file = 'documents/edit-document';
             break;
-        case 'Receive Document':
-            $file = 'documents/receive-document';
-            break;
-        case 'Forward Document':
-            $file = 'documents/forward-document';
-            break;
-        case 'Approve Document':
-            $file = 'documents/approve-document';
-            break;
         case 'Transactions':
             $file = 'documents/transactions';
             break;
@@ -196,6 +187,9 @@ if (!isset($url) || $url === 'dashboard') {
         case 'Conducted Trainings':
             $file = 'trainings/conducted-trainings';
             break;
+        case 'Trained Employees':
+            $file = 'trainings/trained-employees';
+            break;
         case 'Training Details':
             $file = 'trainings/training-details';
             break;
@@ -300,6 +294,36 @@ if (!isset($url) || $url === 'dashboard') {
         case 'Monitoring Tools':
             $file = 'tools/index';
             break;
+        case 'Call for Submissions':
+            $file = 'call-for-submission/page';
+            break;
+        case 'Call for Submission Details':
+            $file = 'call-for-submission/details';
+            break;
+        case 'School Submission Details':
+        case 'School Submission':
+        case 'Submission Details':
+            $file = 'call-for-submission/school-submission';
+            break;
+        case 'Submission Project Details':
+        case 'Project Details':
+            $file = 'call-for-submission/project-details';
+            break;
+        case 'My Submissions':
+            $file = 'call-for-submission/school-page';
+            break;
+        case 'Outcome Evaluation':
+        case 'Project Outcome Evaluation':
+            $file = 'call-for-submission/outcome-review';
+            break;
+        case 'Project Progress Monitoring':
+        case 'Progress Monitoring':
+            $file = 'call-for-submission/progress-monitoring';
+            break;
+        case 'Agenda Details':
+        case 'Agenda':
+            $file = 'call-for-submission/agenda-details';
+            break;
         case 'Workforce Diversity - Gender':
         case 'Workforce Diversity - Category':
         case 'Workforce Diversity - Category by Gender':
@@ -396,7 +420,7 @@ if (!isset($url) || $url === 'dashboard') {
 
     require_once(
         str_starts_with($file, '/') || preg_match('/^[A-Za-z]:[\\\\\/]/', $file)
-            ? $file
-            : root() . "/modules/{$file}.php"
+        ? $file
+        : root() . "/modules/{$file}.php"
     );
 }

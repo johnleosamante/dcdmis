@@ -1,6 +1,8 @@
 <?php
 // modules/employee/save-employee-dialog.php
 require_once('../../includes/function.php');
+require_once(root() . '/includes/auth/modal-guard.php');
+requireModalRoles(['hrmis'], 'Only authorized HRMIS personnel can manage employee lifecycle records.');
 require_once(root() . '/includes/database/database.php');
 require_once(root() . '/includes/database/position.php');
 require_once(root() . '/includes/database/school.php');

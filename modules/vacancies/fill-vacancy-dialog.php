@@ -1,6 +1,8 @@
 <?php
 // modules/vacancies/fill-vacancy-dialog.php
 require_once '../../includes/function.php';
+require_once(root() . '/includes/auth/modal-guard.php');
+requireModalRoles(['hrmis'], 'Only authorized HRMIS personnel can manage vacancies and applications.');
 require_once root() . '/includes/database/database.php';
 require_once root() . '/includes/database/vacancy.php';
 require_once root() . '/includes/database/position.php';

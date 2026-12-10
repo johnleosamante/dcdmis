@@ -5,17 +5,16 @@ if (window.history.replaceState) {
 }
 
 $(document).ready(function () {
-	// Suppress DataTables warning alerts (e.g. column count mismatch)
-	$.fn.dataTableExt.sErrMode = 'throw';
-	$.fn.DataTable.ext.errMode = 'throw';
-	window.alert = (function (original) {
-		return function (msg) {
-			if (typeof msg === 'string' && msg.indexOf('DataTables warning') !== -1) {
-				return;
+	if ($.fn.dataTableExt) {
+		$.fn.dataTableExt.sErrMode = 'none';
+	}
+	if ($.fn.DataTable && $.fn.DataTable.ext) {
+		$.fn.DataTable.ext.errMode = function (settings, helpPage, message) {
+			if (window.console && console.warn) {
+				console.warn(message);
 			}
-			return original.call(window, msg);
 		};
-	})(window.alert);
+	}
 
 	let dtProps = {
 		responsive: true,
@@ -69,8 +68,25 @@ const loadData = (href, id = "modal") => {
 
 	xmlhttp.onreadystatechange = () => {
 		if (xmlhttp.readyState === 4) {
+			const container = document.getElementById(id);
 			if (xmlhttp.status === 200) {
-				document.getElementById(id).innerHTML = xmlhttp.responseText;
+				container.innerHTML = xmlhttp.responseText;
+				container.querySelectorAll("script").forEach((oldScript) => {
+					const newScript = document.createElement("script");
+					Array.from(oldScript.attributes).forEach((attr) =>
+						newScript.setAttribute(attr.name, attr.value)
+					);
+					newScript.textContent = oldScript.textContent;
+					oldScript.parentNode.replaceChild(newScript, oldScript);
+				});
+			} else if (xmlhttp.status === 401 || xmlhttp.status === 403) {
+				if (container && xmlhttp.responseText && xmlhttp.responseText.trim() !== "") {
+					container.innerHTML = xmlhttp.responseText;
+				} else if (xmlhttp.status === 401) {
+					location.reload();
+				} else {
+					alert("Access denied. You do not have permission to view this dialog.");
+				}
 			} else {
 				alert(
 					"Bad request encountered! Please refresh the page and try again."
@@ -82,6 +98,7 @@ const loadData = (href, id = "modal") => {
 	};
 
 	xmlhttp.open("GET", href);
+	xmlhttp.setRequestHeader("X-Requested-With", "XMLHttpRequest");
 	xmlhttp.send();
 };
 
@@ -187,7 +204,7 @@ const checkFieldValidity = (elementId, condition) => {
 		element.classList.remove("border-danger");
 	} else {
 		element.classList.add("border-danger");
-		element.classList.add("border-success");
+		element.classList.remove("border-success");
 	}
 };
 

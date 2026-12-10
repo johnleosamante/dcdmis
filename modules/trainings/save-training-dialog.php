@@ -1,6 +1,8 @@
 <?php
 // modules/trainings/save-training-dialog.php
 require_once('../../includes/function.php');
+require_once(root() . '/includes/auth/modal-guard.php');
+requireModalRoles(['hrtdms'], 'Only authorized HRTDMS personnel can manage trainings and participants.');
 require_once(root() . '/includes/string.php');
 require_once(root() . '/includes/database/database.php');
 require_once(root() . '/includes/database/section.php');

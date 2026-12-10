@@ -20,7 +20,7 @@ $trainings = getTrainingByProjects($projectId);
         <ol class="breadcrumb m-0 p-0 bg-transparent">
             <li class="breadcrumb-item"><a href="<?= uri() . '/' . $activeApp ?>">Dashboard</a></li>
             <li class="breadcrumb-item">
-                <a href="<?= customUri('hrtdms', 'Program') ?>">Project Detail /</a>
+                <a href="<?= customUri($activeApp, 'Programs') ?>">Programs</a> / Project Detail
             </li>
         </ol>
     </nav>
@@ -129,7 +129,7 @@ $trainings = getTrainingByProjects($projectId);
     <?php endif; ?>
 </div>
 <div class="modal fade" id="addProjectModal" tabindex="-1" aria-labelledby="addProgramModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-md">
+    <div class="modal-dialog">
         <form method="POST" action="#">
             <div class="modal-content">
                 <input type="hidden" id="csrf_token" name="csrf_token" value="<?= csrf_token() ?>">

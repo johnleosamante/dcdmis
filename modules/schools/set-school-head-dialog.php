@@ -1,6 +1,8 @@
 <?php
 // modules/schools/assign-school-head-dialog.php
 require_once('../../includes/function.php');
+require_once(root() . '/includes/auth/modal-guard.php');
+requireModalRoles(['dmis', 'hrmis', 'hrtdms'], 'Only authorized Division administrators can manage schools.');
 require_once(root() . '/includes/database/database.php');
 require_once(root() . '/includes/database/employee.php');
 require_once(root() . '/includes/database/position.php');

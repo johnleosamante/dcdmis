@@ -1,6 +1,8 @@
 <?php
 // modules/documents/forward-document-dialog.php
 require_once('../../includes/function.php');
+require_once(root() . '/includes/auth/modal-guard.php');
+requireModalRoles(['dts'], 'Only authorized DTS portal users can manage documents.');
 require_once(root() . '/includes/string.php');
 require_once(root() . '/includes/database/database.php');
 require_once(root() . '/includes/database/document.php');

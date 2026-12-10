@@ -1,14 +1,14 @@
 <?php
 // modules/trainings/scheduled-trainings.php
 $userPositionId = null;
-if ($isPis) {
+if ($isHrmSuite) {
     if (!function_exists('position')) {
         require_once(root() . '/includes/database/position.php');
     }
     $userPosition = position($userId);
     $userPositionId = $userPosition['position_id'] ?? null;
 }
-$isAllowedHigherPosition = $isPis && (in_array($userPositionId, $allowedMonitoringPositions, true) || $isICT);
+$isAllowedHigherPosition = $isHrmSuite && (in_array($userPositionId, $allowedMonitoringPositions, true) || $isICT);
 
 if (!$isHrtdms && !$isAllowedHigherPosition) {
     require_once(root() . '/modules/error/403.php');
@@ -22,9 +22,8 @@ messageAlert($showAlert, $message, $success);
     <nav class="d-flex align-items-center flex-row m-0">
         <ol class="breadcrumb m-0 p-0 bg-transparent">
             <li class="breadcrumb-item"><a href="<?= uri() . '/' . $activeApp ?>">Dashboard</a></li>
-            <?php if ($isPis): ?>
-                <li class="breadcrumb-item"><a href="<?= customUri('pis', 'System Overview') ?>">System Overview</a></li>
-                <li class="breadcrumb-item"><a href="<?= customUri('pis', 'Learning and Development') ?>">Learning and
+            <?php if ($isHrmSuite): ?>
+                <li class="breadcrumb-item"><a href="<?= customUri('hrmsuite', 'Learning and Development') ?>">Learning and
                         Development</a></li>
             <?php endif; ?>
             <li class="breadcrumb-item active">Scheduled Trainings</li>
@@ -73,7 +72,7 @@ messageAlert($showAlert, $message, $success);
                                 <td class="align-middle text-capitalize">
                                     <div class="dropdown no-arrow">
                                         <?php dropdownEllipsis() ?>
-                                        <div class="dropdown-menu dropdown-menu-righ shadow animated--fade-in">
+                                        <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in">
                                             <?php linkDropdownItem(customUri('hrtdms', 'Training Details', $training['id']), 'View', 'fa-eye', 'View Training');
                                             if (date('Y-m-d') >= date('Y-m-d', strtotime($training['start_date'])) && date('Y-m-d') <= date('Y-m-d', strtotime($training['end_date']))) {
                                                 linkDropdownItem(customUri('hrtdms', 'Attendance', $training['id']), 'Attendance', 'fa-calendar-check', 'Attendance');

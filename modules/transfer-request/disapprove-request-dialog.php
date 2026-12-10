@@ -1,6 +1,8 @@
 <?php
 // modules/transfer-request/disapprove-dialog.php
 require_once('../../includes/function.php');
+require_once(root() . '/includes/auth/modal-guard.php');
+requireModalRoles(['hrmis'], 'Only authorized HRMIS personnel can process transfer requests.');
 require_once(root() . '/includes/database/database.php');
 require_once(root() . '/includes/database/employee.php');
 require_once(root() . '/includes/database/position.php');

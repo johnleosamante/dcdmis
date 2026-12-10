@@ -1,6 +1,8 @@
 <?php
 // modules/users/user-info-dialog.php
 require_once('../../includes/function.php');
+require_once(root() . '/includes/auth/modal-guard.php');
+requireModalRoles(['dmis'], 'Only authorized DMIS administrators can manage user accounts.');
 require_once(root() . '/includes/database/database.php');
 require_once(root() . '/includes/database/employee.php');
 require_once(root() . '/includes/database/position.php');

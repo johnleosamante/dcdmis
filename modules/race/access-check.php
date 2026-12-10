@@ -2,6 +2,8 @@
 // modules/race/access-check.php
 // Shared access guard for RACE AJAX-loaded dialogs
 require_once('../../includes/function.php');
+require_once(root() . '/includes/auth/modal-guard.php');
+requireModalAuth();
 require_once(root() . '/includes/database/database.php');
 require_once(root() . '/includes/database/account.php');
 require_once(root() . '/includes/database/position.php');
@@ -17,7 +19,8 @@ if (!function_exists('position')) {
     require_once(root() . '/includes/database/position.php');
 }
 $userPosition = position($userId);
-$isAllowedHigherPosition = ($activeApp === 'pis') && (in_array($userPositionId, $allowedMonitoringPositions ?? [], true) || !empty($isICT));
+$userPositionId = $userPosition['position_id'] ?? null;
+$isAllowedHigherPosition = ($activeApp === 'hrmsuite') && (in_array($userPositionId, $allowedMonitoringPositions ?? [], true) || !empty($isICT));
 
 if (!$userId || (raceAccessLevel($userId) === 'none' && !$isAllowedHigherPosition)) {
     http_response_code(403);

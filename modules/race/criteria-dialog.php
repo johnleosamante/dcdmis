@@ -53,8 +53,10 @@ if ($mode === 'view'):
                             </tbody>
                             <tfoot>
                                 <tr class="table-active font-weight-bold">
-                                    <td colspan="3" class="text-right">Total Maximum Points:</td>
-                                    <td class="text-center"><?= e(number_format($totalMax, 2)) ?></td>
+                                    <th></th>
+                                    <th></th>
+                                    <th class="text-right">Total Maximum Points:</th>
+                                    <th class="text-center"><?= e(number_format($totalMax, 2)) ?></th>
                                 </tr>
                             </tfoot>
                         </table>

@@ -1,5 +1,5 @@
 <?php
-// pis/page.php
+// pis/dashboard.php
 messageAlert($showAlert, $message, $success);
 contentTitle('Dashboard');
 ?>
@@ -19,7 +19,7 @@ contentTitle('Dashboard');
     ?>
 </div>
 
-<?php if ($isNonDivision || $schoolInfo): ?>
+<?php if ($isNonDivision): ?>
     <hr class="mt-0">
     <div class="row mt-4">
         <?php
@@ -28,20 +28,28 @@ contentTitle('Dashboard');
     </div>
 <?php endif; ?>
 
-<?php if ($showMonitoringTools || $showOverview): ?>
+<?php if ($showMonitoringTools || $showOverview || $showCfsManagement || $canReviewOutcomes): ?>
     <hr class="mt-0">
     <div class="row mt-4">
         <?php
+        if ($showCfsManagement) {
+            card('Call for Submissions', customUri('primedx', 'Call for Submissions'), 'fa-inbox', 'primary');
+        }
+
+        if ($canReviewOutcomes) {
+            card('Outcome Evaluation', customUri('primedx', 'Outcome Evaluation'), 'fa-clipboard-check', 'warning');
+        }
+
+        if ($isSchoolHead) {
+            card('My Submissions', customUri('primedx', 'My Submissions'), 'fa-paper-plane', 'primary');
+            card('School Employees', customUri('pis', 'School Employees'), 'fa-users', 'success');
+        }
+
         if ($showMonitoringTools) {
-            if ($isNonDivision) {
-                if ($schoolInfo) {
-                    card('School Employees', customUri('pis', 'School Employees'), 'fa-users', 'success');
-                }
-            }
             card('Monitoring Tools', customUri('pis', 'Monitoring Tools'), 'fa-binoculars', 'info');
         }
         if ($showOverview) {
-            card('System Overview', customUri('pis', 'System Overview'), 'fa-network-wired', 'danger');
+            card('HRM Suite', uri() . '/hrmsuite', 'fa-network-wired', 'danger');
         } ?>
     </div>
 <?php endif; ?>

@@ -4,14 +4,14 @@ require_once(root() . '../includes/database/database.php');
 require_once(root() . '/modules/trainings/modules/action.php');
 
 $userPositionId = null;
-if ($isPis) {
+if ($isHrmSuite) {
     if (!function_exists('position')) {
         require_once(root() . '/includes/database/position.php');
     }
     $userPosition = position($userId);
     $userPositionId = $userPosition['position_id'] ?? null;
 }
-$isAllowedHigherPosition = $isPis && (in_array($userPositionId, $allowedMonitoringPositions, true) || $isICT);
+$isAllowedHigherPosition = $isHrmSuite && (in_array($userPositionId, $allowedMonitoringPositions, true) || $isICT);
 
 if (!$isHrtdms && !$isAllowedHigherPosition) {
     require_once(root() . '/modules/error/403.php');
@@ -24,9 +24,8 @@ $programs = getProgramslist();
     <nav class="d-flex align-items-center flex-row m-0">
         <ol class="breadcrumb m-0 p-0 bg-transparent">
             <li class="breadcrumb-item"><a href="<?= uri() . '/' . $activeApp ?>">Dashboard</a></li>
-            <?php if ($isPis): ?>
-                <li class="breadcrumb-item"><a href="<?= customUri('pis', 'System Overview') ?>">System Overview</a></li>
-                <li class="breadcrumb-item"><a href="<?= customUri('pis', 'Learning and Development') ?>">Learning and
+            <?php if ($isHrmSuite): ?>
+                <li class="breadcrumb-item"><a href="<?= customUri('hrmsuite', 'Learning and Development') ?>">Learning and
                         Development</a></li>
             <?php endif; ?>
             <li class="breadcrumb-item active">Programs</li>
@@ -114,7 +113,7 @@ $programs = getProgramslist();
 </div>
 
 <div class="modal fade" id="addProgramModal" tabindex="-1" aria-labelledby="addProgramModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-md">
+    <div class="modal-dialog">
         <form method="POST" action="#">
             <div class="modal-content">
                 <input type="hidden" id="csrf_token" name="csrf_token" value="<?= csrf_token() ?>">

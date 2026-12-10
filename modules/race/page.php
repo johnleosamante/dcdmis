@@ -1,11 +1,14 @@
 <?php
 // modules/race/page.php
-if (!$isRace) {
+$userPositionId = $isHrmSuite ? (position($userId)['position_id'] ?? null) : null;
+$isAllowedHigherPosition = $isHrmSuite && (in_array($userPositionId, $allowedMonitoringPositions, true) || $isICT);
+
+if (!$isRace && !$isAllowedHigherPosition) {
     require_once(root() . '/modules/error/403.php');
     return;
 }
 
-$nominatorOnly = isNominatorOnly($userId);
+$nominatorOnly = $isRace ? isNominatorOnly($userId) : false;
 
 $view = $_GET['view'] ?? 'schedules';
 if (isset($url)) {
@@ -53,11 +56,11 @@ if ($scheduleId && $awardId && $view === 'schedules') {
 $currentParams = $_GET;
 unset($currentParams['schedule_id']);
 unset($currentParams['award_id']);
-$backToSchedulesUrl = uri() . '/race?' . http_build_query($currentParams);
+$backToSchedulesUrl = uri() . '/' . $activeApp . '?' . http_build_query($currentParams);
 
 $currentParamsWithSched = $_GET;
 unset($currentParamsWithSched['award_id']);
-$backToAwardsUrl = uri() . '/race?' . http_build_query($currentParamsWithSched);
+$backToAwardsUrl = uri() . '/' . $activeApp . '?' . http_build_query($currentParamsWithSched);
 
 messageAlert($showAlert, $message, $success);
 ?>
@@ -66,6 +69,9 @@ messageAlert($showAlert, $message, $success);
     <nav class="d-flex align-items-center flex-row m-0">
         <ol class="breadcrumb m-0 p-0 bg-transparent">
             <li class="breadcrumb-item"><a href="<?= uri() . '/' . $activeApp ?>">Dashboard</a></li>
+            <?php if ($isHrmSuite): ?>
+                <li class="breadcrumb-item"><a href="<?= customUri('hrmsuite', 'Rewards and Recognition') ?>">Rewards and Recognition</a></li>
+            <?php endif; ?>
             <?php if ($view === 'awards'): ?>
                 <li class="breadcrumb-item active">Awards</li>
             <?php elseif ($view === 'nominees'): ?>

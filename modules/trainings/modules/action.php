@@ -2,6 +2,17 @@
 
 require_once __DIR__ . '/../../../includes/function.php';
 require_once(root() . '/includes/database/database.php');
+require_once(root() . '/includes/database/account.php');
+
+if (empty($userId) || !userRole($userId, 'hrtdms')) {
+    http_response_code(403);
+    header('Content-Type: application/json');
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Unauthorized access.'
+    ]);
+    exit;
+}
 
 function getTrainingAttendees($training_id, $date)
 {
@@ -469,9 +480,4 @@ if (isset($_POST['deleteProject'])) {
         'message' => 'Project deleted successfully.'
     ]);
     exit;
-}
-
-if (isset($_POST['sendEmailByAttendance'])) {
-
-
 }
