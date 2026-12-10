@@ -1,13 +1,24 @@
 <?php
 // modules/call-for-submission/close-call-for-submission-dialog.php
 require_once('../../includes/function.php');
+require_once(root() . '/includes/auth/modal-guard.php');
+requireModalAuth();
 require_once(root() . '/includes/string.php');
 require_once(root() . '/includes/database/database.php');
+require_once(root() . '/includes/database/account.php');
+require_once(root() . '/includes/database/position.php');
+require_once(root() . '/includes/database/section.php');
 require_once(root() . '/includes/database/call-for-submission.php');
 require_once(root() . '/includes/layout/components.php');
 
-$callSubmissionId = isset($_GET['id']) ? sanitize(decipher($_GET['id'])) : null;
-$callSubmission = callForSubmission($callSubmissionId);
+$canManage = canManageCallForSubmissions($userId ?? null, $stationId ?? null, $code ?? null);
+if (!$canManage) {
+    modalConfirmDelete('Unauthorized. Only authorized Division office personnel can close calls for submission.');
+    return;
+}
+
+$callSubmissionId = isset($_GET['id']) ? (int) sanitize(decipher($_GET['id'])) : 0;
+$callSubmission = $callSubmissionId ? callForSubmission($callSubmissionId) : null;
 $title = 'Close Call for Submission';
 $message = 'Closing this call for submission will no longer allow uploading or updating of data already submitted. Are you sure you want to continue?';
 
@@ -21,14 +32,14 @@ if (!$callSubmission) {
     <div class="modal-content">
         <?php modalHeader($title); ?>
         <div class="modal-body">
-            <?= $message ?>
+            <?= e($message) ?>
         </div>
 
         <div class="modal-footer">
             <form action="" method="POST">
                 <?= csrf_field();
                 if ($callSubmission): ?>
-                    <input type="hidden" name="verifier" value="<?= $_GET['id'] ?? null ?>">
+                    <input type="hidden" name="verifier" value="<?= e(cipher($callSubmission['id'])) ?>">
                     <button class="btn btn-danger" name="close-call-for-submission" type="submit">Yes, Continue</button>
                 <?php endif;
                 cancelModalButton() ?>
