@@ -50,8 +50,8 @@ if ($voluntaryId) {
                     <div class="col-md-6">
                         <div class="form-group">
                             <label for="from" class="mb-0">Inclusive Dates From: <?php showAsterisk() ?></label>
-                            <input id="from" type="date" name="from" class="form-control" title="Required field"
-                                value="<?= e($from) ?>" required>
+                            <input id="from" type="date" name="from" min="1900-01-01" max="2100-12-31"
+                                class="form-control" title="Required field" value="<?= e($from) ?>" required>
                         </div>
                     </div>
 
@@ -67,15 +67,15 @@ if ($voluntaryId) {
                                     <label class="form-check-label" for="is-present">Present</label>
                                 </div>
                             </div>
-                            <input id="to" type="date" name="to" class="form-control" title="Required field"
-                                value="<?= e($to) ?>" required>
+                            <input id="to" type="date" name="to" min="1900-01-01" max="2100-12-31"
+                                class="form-control" title="Required field" value="<?= e($to) ?>" required>
                         </div>
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label for="hours" class="mb-0">Number of Hours:</label>
-                    <input id="hours" type="number" name="hours" min="0" step="1" class="form-control"
+                    <input id="hours" type="number" name="hours" min="0" max="9999.9" step="0.1" class="form-control"
                         title="Leave blank if not applicable" value="<?= e($hours) ?>">
                 </div>
 

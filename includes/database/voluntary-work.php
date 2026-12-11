@@ -17,8 +17,8 @@ function createVoluntaryWork($organization, $from_date, $to_date, $is_present, $
     $data = [
         'organization' => $organization,
         'from_date' => $from_date,
-        'to_date' => $to_date,
-        'is_present' => $is_present,
+        'to_date' => $is_present ? null : $to_date,
+        'is_present' => $is_present ? 1 : 0,
         'number_of_hours' => $number_of_hours,
         'position_nature_of_work' => $position_nature_of_work,
         'employee_id' => $employee_id

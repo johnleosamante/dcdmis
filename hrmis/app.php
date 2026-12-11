@@ -642,15 +642,36 @@ if (isset($_POST['save-voluntary-work'])) {
     $employeeId = sanitize(decipher($_POST['verifier']));
     $voluntaryId = sanitize(decipher($_POST['data-verifier']));
     $organization = sanitize($_POST['organization']);
-    $from = sanitize($_POST['from']);
+    $from = sanitize($_POST['from'] ?? null);
     $isPresent = isset($_POST['is-present']) ? '1' : '0';
-    $to = sanitize($_POST['to']);
-    $hours = $_POST['hours'] ?? 0;
-    $position = sanitize($_POST['position']);
+    $to = $isPresent === '1' ? null : sanitize($_POST['to'] ?? null);
+    $rawHours = sanitize($_POST['hours'] ?? null);
+    $position = sanitize($_POST['position'] ?? null);
     $logMessage = '';
     $showAlert = true;
     $success = false;
     $activeTab = $_SESSION[alias() . '_activeTab'] = 'voluntary-work';
+
+    if ($organization === null) {
+        $message = 'Organization name is required.';
+        return;
+    }
+
+    if ($from !== null && !isValidDate($from, '1900-01-01', '2100-12-31')) {
+        $message = 'Please enter a valid start date (YYYY-MM-DD).';
+        return;
+    }
+
+    if ($to !== null && !isValidDate($to, '1900-01-01', '2100-12-31')) {
+        $message = 'Please enter a valid end date (YYYY-MM-DD).';
+        return;
+    }
+
+    if ($rawHours !== null && (!is_numeric($rawHours) || (float) $rawHours < 0 || (float) $rawHours > 9999.9)) {
+        $message = 'Please enter a valid number of hours (0 to 9999.9) or leave it blank.';
+        return;
+    }
+    $hours = $rawHours !== null ? round((float) $rawHours, 1) : null;
 
     beginTransaction();
 
