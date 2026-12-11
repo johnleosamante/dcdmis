@@ -15,6 +15,15 @@ if (isset($_SESSION["{$prefix}change_password"])) {
 	redirect("{$baseUri}/login/change");
 }
 
+$from = isset($_GET['from']) ? sanitize($_GET['from']) : date('Y') . '-01-01';
+$to = isset($_GET['to']) ? sanitize($_GET['to']) : date('Y-m-d');
+
+if (isset($_POST['transactions-summary-filter'])) {
+	$from = date('Y-m-d', strtotime($_POST['date-from']));
+	$to = date('Y-m-d', strtotime($_POST['date-to']));
+	redirect(customUri('dmis', sanitize(decipher($_GET['v']))) . '&from=' . $from . '&to=' . $to);
+}
+
 if (isset($_POST['save-school'])) {
 	$referenceSchoolId = sanitize(decipher($_POST['verifier']));
 	$referenceAlias = sanitize(decipher($_POST['data-verifier']));
@@ -523,8 +532,8 @@ if (isset($_POST['bulk-process-documents'])) {
 	$documentStationId = sanitize(decipher($_POST['verifier']));
 	$stationName = strtoupper(stationName($documentStationId));
 	$previousYear = date('Y', strtotime('-1 year'));
-	$from = sanitize($_POST['from-date'] ?? "$previousYear-01-01");
-	$to = sanitize($_POST['to-date'] ?? "$previousYear-12-31");
+	$bulkFrom = sanitize($_POST['from-date'] ?? "$previousYear-01-01");
+	$bulkTo = sanitize($_POST['to-date'] ?? "$previousYear-12-31");
 	$processorId = sanitize($_POST['user']);
 	$failedCount = 0;
 	$receivedCount = 0;
@@ -539,10 +548,10 @@ if (isset($_POST['bulk-process-documents'])) {
 	}
 
 	$processorId = $user['id'];
-	$documents = incomingDocuments($documentStationId, $from, $to, 5000);
+	$documents = incomingDocuments($documentStationId, $bulkFrom, $bulkTo, 5000);
 
 	if (empty($documents)) {
-		$message = "No incoming documents found for [$stationName] from [$from] to [$to]. ";
+		$message = "No incoming documents found for [$stationName] from [$bulkFrom] to [$bulkTo]. ";
 	} else {
 		foreach ($documents as $document) {
 			$documentId = $document['id'];
@@ -659,13 +668,4 @@ if (isset($_POST['bulk-process-documents'])) {
 	if ($failedCount > 0) {
 		$message .= "<br>Failed to process " . number_format($failedCount) . " document" . ($failedCount > 1 ? 's' : '') . ".";
 	}
-}
-
-$from = isset($_GET['from']) ? sanitize($_GET['from']) : date('Y') . '-01-01';
-$to = isset($_GET['to']) ? sanitize($_GET['to']) : date('Y-m-d');
-
-if (isset($_POST['transactions-summary-filter'])) {
-	$from = date('Y-m-d', strtotime($_POST['date-from']));
-	$to = date('Y-m-d', strtotime($_POST['date-to']));
-	redirect(customUri('dmis', sanitize(decipher($_GET['v']))) . '&from=' . $from . '&to=' . $to);
 }

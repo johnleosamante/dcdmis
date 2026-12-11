@@ -15,6 +15,15 @@ if (isset($_SESSION["{$prefix}change_password"])) {
 	redirect("{$baseUri}/login/change");
 }
 
+$from = isset($_GET['from']) ? sanitize($_GET['from']) : date('Y') . '-01-01';
+$to = isset($_GET['to']) ? sanitize($_GET['to']) : date('Y-m-d');
+
+if (isset($_POST['transactions-summary-filter'])) {
+	$from = date('Y-m-d', strtotime($_POST['date-from']));
+	$to = date('Y-m-d', strtotime($_POST['date-to']));
+	redirect(customUri('dts', sanitize(decipher($_GET['v']))) . '&from=' . $from . '&to=' . $to);
+}
+
 if (isset($_POST['primary-search-button'])) {
 	$search = sanitize($_POST['primary-search-text']);
 
@@ -699,13 +708,4 @@ if (isset($_POST['delete-document-type-station-step-requirement'])) {
 	$success = true;
 
 	createSystemLog($stationId, $userId, 'Delete document type station step requirement', $documentTypeStepRequirementId, clientIp());
-}
-
-$from = isset($_GET['from']) ? sanitize($_GET['from']) : date('Y') . '-01-01';
-$to = isset($_GET['to']) ? sanitize($_GET['to']) : date('Y-m-d');
-
-if (isset($_POST['transactions-summary-filter'])) {
-	$from = date('Y-m-d', strtotime($_POST['date-from']));
-	$to = date('Y-m-d', strtotime($_POST['date-to']));
-	redirect(customUri('dts', sanitize(decipher($_GET['v']))) . '&from=' . $from . '&to=' . $to);
 }
