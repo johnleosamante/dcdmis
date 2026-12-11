@@ -74,8 +74,8 @@ require_once(root() . '/includes/layout/components.php');
                     <div class="col-7">
                         <div class="form-group">
                             <label for="bdate" class="mb-0">Date of Birth <?php showAsterisk() ?></label>
-                            <input type="date" id="bdate" name="bdate" value="<?= date('Y-m-d') ?>" class="form-control"
-                                title="Set employee date of birth..." required>
+                            <input type="date" id="bdate" name="bdate" value="<?= date('Y-m-d') ?>" min="1900-01-01"
+                                max="<?= date('Y-m-d') ?>" class="form-control" title="Set employee date of birth..." required>
                         </div>
                     </div>
                 </div>

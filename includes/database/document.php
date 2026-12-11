@@ -680,8 +680,22 @@ function documentByStatus($status, $employee_id, $station_id, $from_date = '', $
 
 function documentSearch($string)
 {
+    $string = trim((string) $string);
+    if ($string === '') {
+        return [];
+    }
+
     $likeTerm = "%{$string}%";
-    $booleanSearchTerm = preg_replace('/-{2,}/', ' ', $string);
+    $booleanSearchTerm = trim(preg_replace('/[+\-><()~*"@]+/', ' ', $string));
+    $booleanSearchTerm = preg_replace('/\s+/', ' ', $booleanSearchTerm);
+
+    $whereClause = $booleanSearchTerm !== ''
+        ? "WHERE t.`id` LIKE ? OR MATCH(t.`description`) AGAINST (? IN BOOLEAN MODE)"
+        : "WHERE t.`id` LIKE ?";
+    $params = $booleanSearchTerm !== ''
+        ? [$likeTerm, $booleanSearchTerm]
+        : [$likeTerm];
+
     $sql = "SELECT 
                 t.`id`, 
                 t.`description`, 
@@ -694,10 +708,10 @@ function documentSearch($string)
                 FROM `document_transaction_logs` 
                 WHERE `document_transaction_id` = t.`id`
             )
-            WHERE t.`id` LIKE ? OR MATCH(t.`description`) AGAINST (? IN BOOLEAN MODE)
+            {$whereClause}
             ORDER BY t.`created_at` DESC 
             LIMIT 1000";
-    return query($sql, [$likeTerm, $booleanSearchTerm]);
+    return query($sql, $params);
 }
 
 function stationTransactionCounts($station_id)

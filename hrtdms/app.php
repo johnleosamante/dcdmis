@@ -41,21 +41,57 @@ if (isset($_POST['save-training'])) {
         }
     }
 
+    $rawDivision = sanitize($_POST['functional-division'] ?? '');
+    if ($rawDivision !== null && in_array(strtolower($rawDivision), ['n/a', 'not applicable'], true)) {
+        $rawDivision = null;
+    }
+
+    $rawHours = $_POST['hours'] ?? '';
     $data = [
         'program_id' => $programId,
         'project_id' => $projectId,
         'title' => sanitize($_POST['title'] ?? ''),
         'from' => sanitize($_POST['from'] ?? ''),
         'to' => sanitize($_POST['to'] ?? ''),
-        'hours' => (int) ($_POST['hours'] ?? 0),
+        'hours' => is_numeric($rawHours) ? round((float) $rawHours, 1) : 0,
         'type' => sanitize($_POST['type'] ?? ''),
         'level' => sanitize($_POST['level'] ?? ''),
         'sponsor' => sanitize($_POST['sponsor'] ?? ''),
-        'division' => sanitize($_POST['functional-division'] ?? ''),
+        'division' => $rawDivision,
         'venue' => sanitize($_POST['venue'] ?? ''),
         'dates' => sanitize($_POST['unconsecutive-dates'] ?? ''),
         'hasCert' => isset($_POST['has-certificate']) ? '1' : '0',
     ];
+
+    if ($data['title'] === null) {
+        $message = 'Training title is required.';
+        return;
+    }
+
+    if (!isValidDate($data['from'], '1900-01-01', '2100-12-31') || !isValidDate($data['to'], '1900-01-01', '2100-12-31')) {
+        $message = 'Please enter valid training start and end dates (YYYY-MM-DD).';
+        return;
+    }
+
+    if ($data['to'] < $data['from']) {
+        $message = 'Training end date cannot be earlier than the start date.';
+        return;
+    }
+
+    if ($data['hours'] <= 0 || $data['hours'] > 9999.9) {
+        $message = 'Please enter a valid number of training hours (greater than 0 and up to 9999.9).';
+        return;
+    }
+
+    if ($data['level'] === null) {
+        $message = 'Training level is required.';
+        return;
+    }
+
+    if ($data['sponsor'] === null) {
+        $message = 'Training sponsor is required.';
+        return;
+    }
     $sdsSection = section('SDS');
     $signatory = ($data['hasCert'] === '1' && $sdsSection) ? $sdsSection['head_id'] : null;
 

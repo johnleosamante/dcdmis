@@ -91,15 +91,15 @@ if ($training) {
                     <div class="col-6">
                         <div class="form-group">
                             <label for="from" class="mb-0">Date from <?php showAsterisk() ?></label>
-                            <input type="date" name="from" id="from" class="form-control"
-                                title="Set training start date..." value="<?= e($dateFrom) ?>" required>
+                            <input type="date" name="from" id="from" min="1900-01-01" max="2100-12-31"
+                                class="form-control" title="Set training start date..." value="<?= e($dateFrom) ?>" required>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="form-group">
-                            <label for="from" class="mb-0">Date to <?php showAsterisk() ?></label>
-                            <input type="date" name="to" id="to" class="form-control" title="Set training end date..."
-                                value="<?= e($dateTo) ?>" required>
+                            <label for="to" class="mb-0">Date to <?php showAsterisk() ?></label>
+                            <input type="date" name="to" id="to" min="1900-01-01" max="2100-12-31"
+                                class="form-control" title="Set training end date..." value="<?= e($dateTo) ?>" required>
                         </div>
                     </div>
                 </div>
@@ -116,8 +116,8 @@ if ($training) {
                     <div class="col-4">
                         <div class="form-group">
                             <label for="hours" class="mb-0">Number of hours <?php showAsterisk() ?></label>
-                            <input type="number" name="hours" id="hours" class="form-control"
-                                title="Set training number of hours..." value="<?= e($hours) ?>" required>
+                            <input type="number" name="hours" id="hours" min="0.5" max="9999.9" step="0.5"
+                                class="form-control" title="Set training number of hours..." value="<?= e($hours) ?>" required>
                         </div>
                     </div>
 
@@ -175,7 +175,7 @@ if ($training) {
                                 <?= e($functionalDivision['name']) ?>
                             </option>
                         <?php endforeach ?>
-                        <option values="n/a">Not applicable</option>
+                        <option value="n/a" <?= setOptionSelected(null, $functionalDivisionId) ?>>Not applicable</option>
                     </select>
                 </div>
 

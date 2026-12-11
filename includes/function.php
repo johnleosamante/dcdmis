@@ -100,10 +100,42 @@ function clientIp()
     return $_SERVER['REMOTE_ADDR'];
 }
 
+function isValidDate(?string $date, string $minDate = '1900-01-01', ?string $maxDate = null): bool
+{
+    if ($date === null || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+        return false;
+    }
+
+    [$year, $month, $day] = array_map('intval', explode('-', $date));
+    if (!checkdate($month, $day, $year)) {
+        return false;
+    }
+
+    if ($date < $minDate) {
+        return false;
+    }
+
+    if ($maxDate !== null && $date > $maxDate) {
+        return false;
+    }
+
+    return true;
+}
+
 function redirect($url = null)
 {
     if ($url !== null) {
-        header("Location: $url");
+        if (!headers_sent()) {
+            while (ob_get_level() > 0) {
+                ob_end_clean();
+            }
+            header("Location: $url");
+            exit;
+        }
+        $safeUrl = htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+        $jsUrl = json_encode($url, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+        echo "<script>window.location.replace({$jsUrl});</script>";
+        echo "<noscript><meta http-equiv=\"refresh\" content=\"0;url={$safeUrl}\"></noscript>";
         exit;
     }
 }

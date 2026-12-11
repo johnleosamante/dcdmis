@@ -17,6 +17,7 @@ $isPrimedx = $activeApp === 'primedx';
 $isHrmSuite = $activeApp === 'hrmsuite';
 
 require_once(root() . '/includes/layout/components.php');
+ob_start();
 ?>
 
 <!DOCTYPE html>
@@ -204,3 +205,8 @@ require_once(root() . '/includes/layout/components.php');
 </body>
 
 </html>
+<?php
+if (ob_get_level() > 0) {
+    ob_end_flush();
+}
+?>

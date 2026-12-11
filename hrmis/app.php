@@ -49,6 +49,11 @@ if (isset($_POST['add-employee'])) {
         return;
     }
 
+    if (!isValidDate($bdate, '1900-01-01', $today)) {
+        $message = 'The Date of Birth you entered is invalid. Please enter a valid date (YYYY-MM-DD).';
+        return;
+    }
+
     $name = employeeName($lname, $fname, $mname, $ext);
 
     if ($name) {
@@ -146,10 +151,34 @@ if (isset($_POST['add-non-regular-employee'])) {
         return;
     }
 
+    if (!isValidDate($bdate, '1900-01-01', $today)) {
+        $message = 'The Date of Birth you entered is invalid. Please enter a valid date (YYYY-MM-DD).';
+        return;
+    }
+
+    if ($startDate !== null && !isValidDate($startDate, '1900-01-01', '2100-12-31')) {
+        $message = 'The Start Date of Service you entered is invalid. Please enter a valid date (YYYY-MM-DD).';
+        return;
+    }
+
+    if ($endDate !== null && !isValidDate($endDate, '1900-01-01', '2100-12-31')) {
+        $message = 'The End Date of Service you entered is invalid. Please enter a valid date (YYYY-MM-DD).';
+        return;
+    }
+
     $name = employeeName($lname, $fname, $mname, $ext);
 
     if ($name) {
         $message = 'Employee [' . strtoupper($employee) . '] already exists!';
+        return;
+    }
+
+    $duplicateField = findDuplicateEmployeeUniqueField(['email_address' => $email]);
+    if ($duplicateField !== null) {
+        $dupEmp = $duplicateField['employee'];
+        $dupName = strtoupper(toName($dupEmp['last_name'], $dupEmp['first_name'], $dupEmp['middle_name'], $dupEmp['name_extension'], true));
+        $dupStatus = !empty($dupEmp['status']) ? ' - ' . e($dupEmp['status']) : '';
+        $message = e($duplicateField['label']) . ' [' . e($duplicateField['value']) . '] is already assigned to another employee [' . e($dupName) . $dupStatus . '].';
         return;
     }
 
@@ -254,6 +283,9 @@ if (isset($_POST['update-personal-information'])) {
             $ethnic_group_id = !empty($raw_ethnic) ? (int) $raw_ethnic : null;
         }
 
+        $dob = sanitize($_POST['dob']);
+        $height = sanitize($_POST['height']);
+        $weight = sanitize($_POST['weight']);
         $umid = sanitize($_POST['umid']);
         $crn = sanitize($_POST['crn']);
         $bp = sanitize($_POST['bp']);
@@ -265,6 +297,18 @@ if (isset($_POST['update-personal-information'])) {
         $tin = sanitize($_POST['tin']);
         $agencyId = sanitize($_POST['agency-id']);
         $prc = sanitize($_POST['prc-id']);
+
+        if (!isValidDate($dob, '1900-01-01', date('Y-m-d'))) {
+            throw new Exception('The Date of Birth you entered is invalid. Please enter a valid date (YYYY-MM-DD).');
+        }
+
+        if ($height === null || !is_numeric($height) || (float) $height <= 0 || (float) $height > 3.00) {
+            throw new Exception('Invalid height value. Please enter height in meters (e.g., 1.50 instead of 150).');
+        }
+
+        if ($weight === null || !is_numeric($weight) || (float) $weight <= 0 || (float) $weight > 500.00) {
+            throw new Exception('Invalid weight value. Please enter weight in kilograms (e.g., 60.00).');
+        }
 
         $duplicateField = findDuplicateEmployeeUniqueField([
             'email_address' => $email,
@@ -289,7 +333,7 @@ if (isset($_POST['update-personal-information'])) {
             );
         }
 
-        $affectedEmployee = updateEmployee(sanitize($_POST['lname']), sanitize($_POST['fname']), sanitize($_POST['mname']), sanitize($_POST['ext']), sanitize($_POST['dob']), sanitize($_POST['pob']), sanitize($_POST['sex']), sanitize($_POST['civil-status']), sanitize($_POST['civil-status-specify']), $religion_id, $specify_other_religion, $ethnic_group_id, $specify_other_ethnic_group, sanitize($_POST['citizenship']), sanitize($_POST['dual-citizenship']), $dualCitizenshipCountry, sanitize($_POST['rlot']), sanitize($_POST['rstreet']), sanitize($_POST['rsubdivision']), sanitize($_POST['rbarangay']), sanitize($_POST['rcity']), sanitize($_POST['rprovince']), sanitize($_POST['rzip']), sanitize($_POST['plot']), sanitize($_POST['pstreet']), sanitize($_POST['psubdivision']), sanitize($_POST['pbarangay']), sanitize($_POST['pcity']), sanitize($_POST['pprovince']), sanitize($_POST['pzip']), sanitize($_POST['height']), sanitize($_POST['weight']), sanitize($_POST['blood-type']), $umid, $crn, $bp, $pagibig, $philhealth, $philsys, $sss, sanitize($_POST['telephone']), sanitize($_POST['mobile']), $email, $tin, $agencyId, $prc, $employeePhoto, $employeeId);
+        $affectedEmployee = updateEmployee(sanitize($_POST['lname']), sanitize($_POST['fname']), sanitize($_POST['mname']), sanitize($_POST['ext']), $dob, sanitize($_POST['pob']), sanitize($_POST['sex']), sanitize($_POST['civil-status']), sanitize($_POST['civil-status-specify']), $religion_id, $specify_other_religion, $ethnic_group_id, $specify_other_ethnic_group, sanitize($_POST['citizenship']), sanitize($_POST['dual-citizenship']), $dualCitizenshipCountry, sanitize($_POST['rlot']), sanitize($_POST['rstreet']), sanitize($_POST['rsubdivision']), sanitize($_POST['rbarangay']), sanitize($_POST['rcity']), sanitize($_POST['rprovince']), sanitize($_POST['rzip']), sanitize($_POST['plot']), sanitize($_POST['pstreet']), sanitize($_POST['psubdivision']), sanitize($_POST['pbarangay']), sanitize($_POST['pcity']), sanitize($_POST['pprovince']), sanitize($_POST['pzip']), $height, $weight, sanitize($_POST['blood-type']), $umid, $crn, $bp, $pagibig, $philhealth, $philsys, $sss, sanitize($_POST['telephone']), sanitize($_POST['mobile']), $email, $tin, $agencyId, $prc, $employeePhoto, $employeeId);
 
         if ($affectedEmployee === false) {
             throw new Exception('Failed to update personal information. Please check for duplicate IDs or invalid input.');
@@ -1766,6 +1810,16 @@ if (isset($_POST['fill-vacancy'])) {
             }
             $employeeData['status'] = 'Active';
 
+            $duplicateField = findDuplicateEmployeeUniqueField($employeeData);
+            if ($duplicateField !== null) {
+                $dupEmp = $duplicateField['employee'];
+                $dupName = strtoupper(toName($dupEmp['last_name'], $dupEmp['first_name'], $dupEmp['middle_name'], $dupEmp['name_extension'], true));
+                $dupStatus = !empty($dupEmp['status']) ? ' - ' . e($dupEmp['status']) : '';
+                throw new Exception(
+                    e($duplicateField['label']) . ' [' . e($duplicateField['value']) . '] is already assigned to another employee [' . e($dupName) . $dupStatus . '].'
+                );
+            }
+
             // Insert into employees table
             $insertRes = insert('employees', $employeeData);
             if ($insertRes === false) {
@@ -1813,6 +1867,16 @@ if (isset($_POST['fill-vacancy'])) {
             // Force override specific required employee fields
             $employeeData['status'] = 'Active';
             $employeeData['profile_picture'] = 'assets/img/user.png';
+
+            $duplicateField = findDuplicateEmployeeUniqueField($employeeData);
+            if ($duplicateField !== null) {
+                $dupEmp = $duplicateField['employee'];
+                $dupName = strtoupper(toName($dupEmp['last_name'], $dupEmp['first_name'], $dupEmp['middle_name'], $dupEmp['name_extension'], true));
+                $dupStatus = !empty($dupEmp['status']) ? ' - ' . e($dupEmp['status']) : '';
+                throw new Exception(
+                    e($duplicateField['label']) . ' [' . e($duplicateField['value']) . '] is already assigned to another employee [' . e($dupName) . $dupStatus . '].'
+                );
+            }
 
             // Insert into employees table
             $insertRes = insert('employees', $employeeData);

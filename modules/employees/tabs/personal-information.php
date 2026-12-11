@@ -86,9 +86,8 @@
                                     value="<?= $employee['birthdate'] ?>"
                                     readonly>
                             <?php else: ?>
-                                <input id="dob" name="dob" type="date" class="form-control" title="Required field"
-                                    value="<?= $employee['birthdate'] ?>"
-                                    required>
+                                <input id="dob" name="dob" type="date" min="1900-01-01" max="<?= date('Y-m-d') ?>"
+                                    class="form-control" title="Required field" value="<?= $employee['birthdate'] ?>" required>
                             <?php endif ?>
                         </div>
                     </div>
@@ -288,8 +287,9 @@
                                 <input id="height" type="text" class="form-control" value="<?= e($employee['height']) ?>"
                                     readonly>
                             <?php else: ?>
-                                <input id="height" name="height" type="number" min="0" step="0.01" class="form-control"
-                                    <?= setActiveNavigation($editMode, 'title="Required field"') ?>
+                                <input id="height" name="height" type="number" min="0.50" max="3.00" step="0.01"
+                                    placeholder="e.g. 1.65" class="form-control"
+                                    <?= setActiveNavigation($editMode, 'title="Height in meters (e.g. 1.65)"') ?>
                                     value="<?= e($employee['height']) ?>" required>
                             <?php endif ?>
                         </div>
@@ -302,8 +302,9 @@
                                 <input id="weight" type="text" class="form-control" value="<?= e($employee['weight']) ?>"
                                     readonly>
                             <?php else: ?>
-                                <input id="weight" name="weight" type="number" min="0" step="0.01" class="form-control"
-                                    <?= setActiveNavigation($editMode, 'title="Required field"') ?>
+                                <input id="weight" name="weight" type="number" min="1" max="500" step="0.01"
+                                    placeholder="e.g. 60.00" class="form-control"
+                                    <?= setActiveNavigation($editMode, 'title="Weight in kilograms (e.g. 60.00)"') ?>
                                     value="<?= e($employee['weight']) ?>" required>
                             <?php endif ?>
                         </div>

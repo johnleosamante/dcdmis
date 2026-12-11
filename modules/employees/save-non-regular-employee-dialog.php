@@ -86,8 +86,8 @@ require_once(root() . '/includes/layout/components.php');
                     <div class="col-7">
                         <div class="form-group">
                             <label for="bdate" class="mb-0">Date of Birth <?php showAsterisk() ?></label>
-                            <input type="date" id="bdate" name="bdate" value="<?= date('Y-m-d') ?>" class="form-control"
-                                title="Set date of birth..." required>
+                            <input type="date" id="bdate" name="bdate" value="<?= date('Y-m-d') ?>" min="1900-01-01"
+                                max="<?= date('Y-m-d') ?>" class="form-control" title="Set date of birth..." required>
                         </div>
                     </div>
                 </div>
@@ -181,15 +181,15 @@ require_once(root() . '/includes/layout/components.php');
                     <div class="col-6">
                         <div class="form-group">
                             <label for="start_date" class="mb-0">Start Date of Service</label>
-                            <input type="date" id="start_date" name="start_date" class="form-control"
-                                title="Set start date of contract/service...">
+                            <input type="date" id="start_date" name="start_date" min="1900-01-01" max="2100-12-31"
+                                class="form-control" title="Set start date of contract/service...">
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="form-group">
                             <label for="end_date" class="mb-0">End Date of Service</label>
-                            <input type="date" id="end_date" name="end_date" class="form-control"
-                                title="Set end date of contract/service...">
+                            <input type="date" id="end_date" name="end_date" min="1900-01-01" max="2100-12-31"
+                                class="form-control" title="Set end date of contract/service...">
                         </div>
                     </div>
                 </div>
