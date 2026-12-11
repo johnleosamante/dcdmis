@@ -53,6 +53,9 @@ if (isset($_POST['save-training'])) {
     $rawDivision = sanitize($_POST['functional-division'] ?? '');
     if ($rawDivision !== null && in_array(strtolower($rawDivision), ['n/a', 'not applicable'], true)) {
         $rawDivision = null;
+    } elseif ($rawDivision !== null && strlen($rawDivision) > 4) {
+        $message = 'Invalid functional division selected.';
+        return;
     }
 
     $rawHours = $_POST['hours'] ?? '';

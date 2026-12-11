@@ -175,7 +175,7 @@ if ($training) {
                                 <?= e($functionalDivision['name']) ?>
                             </option>
                         <?php endforeach ?>
-                        <option value="n/a" <?= setOptionSelected(null, $functionalDivisionId) ?>>Not applicable</option>
+                        <option value="n/a"<?= (!$notFound && $functionalDivisionId === null) ? ' selected' : '' ?>>Not applicable</option>
                     </select>
                 </div>
 
