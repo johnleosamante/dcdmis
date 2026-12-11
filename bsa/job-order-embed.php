@@ -31,10 +31,16 @@ $prefill = [
     <link rel="stylesheet" href="fonts/icomoon/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { background: #f8f9fa; font-family: Poppins, sans-serif; }
+        body {
+            background: url('image/work.jpg') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            font-family: Poppins, sans-serif;
+        }
         .embed-wrap { max-width: 860px; margin: 0 auto; padding: 1.25rem; }
-        .form-head, .booking-form-container { background: #fff; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,.08); }
-        .form-head { padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; text-align: center; }
+        .form-head, .booking-form-container { border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,.08); }
+        .booking-form-container { background: rgba(255, 255, 255, 0.8); }
+        .form-head { background: rgba(255, 255, 255, 0.8); padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; text-align: center; }
         .form-head h2 { font-weight: 700; color: #000000; font-size: 1.4rem; margin-bottom: .25rem; }
         .form-head p { color: #000000; font-size: .85rem; margin: 0; }
         .form-head .control-no { font-weight: 600; color: #f5cc6d; font-size: .95rem; }

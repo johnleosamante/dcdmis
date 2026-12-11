@@ -123,13 +123,17 @@ $prefill = [
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { background: #f8f9fa; }
+        body {
+            background: url('image/DTC2.jpg') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+        }
         .embed-wrap { max-width: 860px; margin: 0 auto; padding: 1.25rem; }
-        .form-head { background: white; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; text-align: center; }
+        .form-head { background: rgba(255, 255, 255, 0.6); border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.06); padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; text-align: center; }
         .form-head h2 { font-weight: 700; color: #212529; font-size: 1.4rem; margin-bottom: 0.25rem; }
         .form-head p { color: #6c757d; font-size: 0.85rem; margin: 0; }
         .form-head .control-no { font-weight: 600; color: #4e73df; font-size: 0.95rem; }
-        .booking-form-container { background: white; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); padding: 1.5rem; }
+        .booking-form-container { background: rgba(255, 255, 255, 0.8); border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); padding: 1.5rem; }
         .booking-progress .progress-bar { background-color: #4e73df; transition: width 0.3s ease; }
         .step-indicators .step { color: #adb5bd; text-align: center; flex: 1; font-size: 0.75rem; font-weight: 600; }
         .step-indicators .step.active { color: #4e73df; }
