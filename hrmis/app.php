@@ -56,6 +56,24 @@ if (isset($_POST['add-employee'])) {
         return;
     }
 
+    $duplicateField = findDuplicateEmployeeUniqueField([
+        'email_address' => $email,
+        'gsis_crn' => $crn,
+        'gsis_bp' => $bp,
+        'pagibig' => $pagibig,
+        'philhealth' => $philhealth,
+        'tin' => $tin,
+        'agency_id' => $agencyId
+    ]);
+
+    if ($duplicateField !== null) {
+        $dupEmp = $duplicateField['employee'];
+        $dupName = strtoupper(toName($dupEmp['last_name'], $dupEmp['first_name'], $dupEmp['middle_name'], $dupEmp['name_extension'], true));
+        $dupStatus = !empty($dupEmp['status']) ? ' - ' . e($dupEmp['status']) : '';
+        $message = e($duplicateField['label']) . ' [' . e($duplicateField['value']) . '] is already assigned to another employee [' . e($dupName) . $dupStatus . '].';
+        return;
+    }
+
     beginTransaction();
 
     try {
@@ -236,7 +254,46 @@ if (isset($_POST['update-personal-information'])) {
             $ethnic_group_id = !empty($raw_ethnic) ? (int) $raw_ethnic : null;
         }
 
-        $affectedEmployee = updateEmployee(sanitize($_POST['lname']), sanitize($_POST['fname']), sanitize($_POST['mname']), sanitize($_POST['ext']), sanitize($_POST['dob']), sanitize($_POST['pob']), sanitize($_POST['sex']), sanitize($_POST['civil-status']), sanitize($_POST['civil-status-specify']), $religion_id, $specify_other_religion, $ethnic_group_id, $specify_other_ethnic_group, sanitize($_POST['citizenship']), sanitize($_POST['dual-citizenship']), $dualCitizenshipCountry, sanitize($_POST['rlot']), sanitize($_POST['rstreet']), sanitize($_POST['rsubdivision']), sanitize($_POST['rbarangay']), sanitize($_POST['rcity']), sanitize($_POST['rprovince']), sanitize($_POST['rzip']), sanitize($_POST['plot']), sanitize($_POST['pstreet']), sanitize($_POST['psubdivision']), sanitize($_POST['pbarangay']), sanitize($_POST['pcity']), sanitize($_POST['pprovince']), sanitize($_POST['pzip']), sanitize($_POST['height']), sanitize($_POST['weight']), sanitize($_POST['blood-type']), sanitize($_POST['umid']), sanitize($_POST['crn']), sanitize($_POST['bp']), sanitize($_POST['pagibig']), sanitize($_POST['philhealth']), sanitize($_POST['philsys']), sanitize($_POST['sss']), sanitize($_POST['telephone']), sanitize($_POST['mobile']), sanitize($_POST['email']), sanitize($_POST['tin']), sanitize($_POST['agency-id']), sanitize($_POST['prc-id']), $employeePhoto, $employeeId);
+        $umid = sanitize($_POST['umid']);
+        $crn = sanitize($_POST['crn']);
+        $bp = sanitize($_POST['bp']);
+        $pagibig = sanitize($_POST['pagibig']);
+        $philhealth = sanitize($_POST['philhealth']);
+        $philsys = sanitize($_POST['philsys']);
+        $sss = sanitize($_POST['sss']);
+        $email = sanitize($_POST['email']);
+        $tin = sanitize($_POST['tin']);
+        $agencyId = sanitize($_POST['agency-id']);
+        $prc = sanitize($_POST['prc-id']);
+
+        $duplicateField = findDuplicateEmployeeUniqueField([
+            'email_address' => $email,
+            'umid_id' => $umid,
+            'gsis_crn' => $crn,
+            'gsis_bp' => $bp,
+            'pagibig' => $pagibig,
+            'philhealth' => $philhealth,
+            'philsys' => $philsys,
+            'sss' => $sss,
+            'tin' => $tin,
+            'agency_id' => $agencyId,
+            'prc' => $prc
+        ], $employeeId);
+
+        if ($duplicateField !== null) {
+            $dupEmp = $duplicateField['employee'];
+            $dupName = strtoupper(toName($dupEmp['last_name'], $dupEmp['first_name'], $dupEmp['middle_name'], $dupEmp['name_extension'], true));
+            $dupStatus = !empty($dupEmp['status']) ? ' - ' . e($dupEmp['status']) : '';
+            throw new Exception(
+                e($duplicateField['label']) . ' [' . e($duplicateField['value']) . '] is already assigned to another employee [' . e($dupName) . $dupStatus . '].'
+            );
+        }
+
+        $affectedEmployee = updateEmployee(sanitize($_POST['lname']), sanitize($_POST['fname']), sanitize($_POST['mname']), sanitize($_POST['ext']), sanitize($_POST['dob']), sanitize($_POST['pob']), sanitize($_POST['sex']), sanitize($_POST['civil-status']), sanitize($_POST['civil-status-specify']), $religion_id, $specify_other_religion, $ethnic_group_id, $specify_other_ethnic_group, sanitize($_POST['citizenship']), sanitize($_POST['dual-citizenship']), $dualCitizenshipCountry, sanitize($_POST['rlot']), sanitize($_POST['rstreet']), sanitize($_POST['rsubdivision']), sanitize($_POST['rbarangay']), sanitize($_POST['rcity']), sanitize($_POST['rprovince']), sanitize($_POST['rzip']), sanitize($_POST['plot']), sanitize($_POST['pstreet']), sanitize($_POST['psubdivision']), sanitize($_POST['pbarangay']), sanitize($_POST['pcity']), sanitize($_POST['pprovince']), sanitize($_POST['pzip']), sanitize($_POST['height']), sanitize($_POST['weight']), sanitize($_POST['blood-type']), $umid, $crn, $bp, $pagibig, $philhealth, $philsys, $sss, sanitize($_POST['telephone']), sanitize($_POST['mobile']), $email, $tin, $agencyId, $prc, $employeePhoto, $employeeId);
+
+        if ($affectedEmployee === false) {
+            throw new Exception('Failed to update personal information. Please check for duplicate IDs or invalid input.');
+        }
 
         $existingOther = otherInformation($employeeId);
         if ($ethnic_group_id) {
@@ -265,7 +322,7 @@ if (isset($_POST['update-personal-information'])) {
             }
         }
 
-        if ($affectedEmployee == false && !$stagedFile) {
+        if ($affectedEmployee === 0 && !$stagedFile) {
             throw new Exception('No changes have been made to personal information.');
         }
 

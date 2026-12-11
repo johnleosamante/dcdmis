@@ -64,6 +64,11 @@ function deleteAccount($employee_id)
     return delete('credentials', '`employee_id` = ?', [$employee_id]);
 }
 
+function deleteRememberTokens($employee_id)
+{
+    return delete('remember_tokens', '`employee_id` = ?', [$employee_id]);
+}
+
 function updateAccountPassword($employee_id, $password, $status = null)
 {
     $data = [

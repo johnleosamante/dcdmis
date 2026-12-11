@@ -404,6 +404,97 @@ function isDuplicateEmployee($id)
     return !empty($result);
 }
 
+function findDuplicateEmployeeUniqueField(array $fields, $exclude_employee_id = null): ?array
+{
+    $allowedFields = [
+        'email_address' => 'Email Address',
+        'umid_id' => 'UMID ID No.',
+        'gsis_crn' => 'GSIS CRN No.',
+        'gsis_bp' => 'GSIS BP No.',
+        'pagibig' => 'PAGIBIG ID No.',
+        'philhealth' => 'PHILHEALTH No.',
+        'philsys' => 'PhilSys No.',
+        'sss' => 'SSS No.',
+        'tin' => 'TIN No.',
+        'agency_id' => 'Agency Employee No.',
+        'prc' => 'PRC ID No.',
+        'dbp' => 'DBP Account No.'
+    ];
+
+    foreach ($fields as $column => $value) {
+        if (!isset($allowedFields[$column]) || $value === null || trim((string) $value) === '') {
+            continue;
+        }
+
+        $sql = "SELECT `id`, `last_name`, `first_name`, `middle_name`, `name_extension`, `status`
+                FROM `employees`
+                WHERE `{$column}` = ?";
+        $params = [$value];
+
+        if ($exclude_employee_id !== null && $exclude_employee_id !== '') {
+            $sql .= " AND `id` <> ?";
+            $params[] = $exclude_employee_id;
+        }
+
+        $sql .= " LIMIT 1";
+        $match = find($sql, $params);
+
+        if ($match) {
+            return [
+                'column' => $column,
+                'label' => $allowedFields[$column],
+                'value' => $value,
+                'employee' => $match
+            ];
+        }
+    }
+
+    return null;
+}
+
+function employeeBlockingReferences($employee_id): array
+{
+    $checks = [
+        ['table' => 'districts', 'column' => 'supervisor_id', 'label' => 'District Supervisor'],
+        ['table' => 'schools', 'column' => 'head_id', 'label' => 'School Head'],
+        ['table' => 'sections', 'column' => 'head_id', 'label' => 'Section Head'],
+        ['table' => 'trainings', 'column' => 'signatory_id', 'label' => 'Training Signatory'],
+        ['table' => 'document_transactions', 'column' => 'head_id', 'label' => 'Document Transactions'],
+        ['table' => 'document_transaction_logs', 'column' => 'processor_id', 'label' => 'Document Transaction Logs'],
+        ['table' => 'vacancies', 'column' => 'vacated_by_id', 'label' => 'Vacancies'],
+        ['table' => 'vacancy_history', 'column' => 'vacated_by_id', 'label' => 'Vacancy History (Vacated By)'],
+        ['table' => 'vacancy_history', 'column' => 'filled_by_id', 'label' => 'Vacancy History (Filled By)']
+    ];
+
+    $references = [];
+    foreach ($checks as $check) {
+        $found = find(
+            "SELECT 1 FROM `{$check['table']}` WHERE `{$check['column']}` = ? LIMIT 1",
+            [$employee_id]
+        );
+        if ($found) {
+            $references[] = $check['label'];
+        }
+    }
+
+    return $references;
+}
+
+function deleteEmployeeStepIncrements($employee_id)
+{
+    return delete('step_increments', '`employee_id` = ?', [$employee_id]);
+}
+
+function deleteEmployeeLoyaltyAwards($employee_id)
+{
+    return delete('loyalty_awards', '`employee_id` = ?', [$employee_id]);
+}
+
+function deleteEmployeeTransferRequests($employee_id)
+{
+    return delete('transfer_requests', '`employee_id` = ?', [$employee_id]);
+}
+
 function deleteEmployee($id)
 {
     return delete('employees', '`id` = ?', [$id]);

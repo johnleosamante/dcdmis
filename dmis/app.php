@@ -391,11 +391,21 @@ if (isset($_POST['delete-employee'])) {
 		return;
 	}
 
+	$blockingReferences = employeeBlockingReferences($employeeId);
+	if (!empty($blockingReferences)) {
+		$message = 'Cannot delete employee because this record is still referenced in: ' . implode(', ', $blockingReferences) . '.';
+		return;
+	}
+
 	beginTransaction();
 
 	try {
 		if (deleteFileAttachments($employeeId) === false) {
 			throw new Exception('Failed to delete employee 201 file attachments.');
+		}
+
+		if (deleteRememberTokens($employeeId) === false) {
+			throw new Exception('Failed to delete employee session tokens.');
 		}
 
 		if (deleteAccount($employeeId) === false) {
@@ -454,6 +464,22 @@ if (isset($_POST['delete-employee'])) {
 			throw new Exception('Failed to delete employee voluntary works.');
 		}
 
+		if (deleteIdentification($employeeId) === false) {
+			throw new Exception('Failed to delete employee government-issued ID.');
+		}
+
+		if (deleteEmployeeStepIncrements($employeeId) === false) {
+			throw new Exception('Failed to delete employee step increments.');
+		}
+
+		if (deleteEmployeeLoyaltyAwards($employeeId) === false) {
+			throw new Exception('Failed to delete employee loyalty awards.');
+		}
+
+		if (deleteEmployeeTransferRequests($employeeId) === false) {
+			throw new Exception('Failed to delete employee transfer requests.');
+		}
+
 		if (deleteStation($employeeId) === false) {
 			throw new Exception('Failed to delete employee station.');
 		}
@@ -461,6 +487,8 @@ if (isset($_POST['delete-employee'])) {
 		if (deleteEmployee($employeeId) === false) {
 			throw new Exception('Failed to delete employee.');
 		}
+
+		commit();
 	} catch (Exception $e) {
 		rollBack();
 		$message = $e->getMessage();
@@ -469,8 +497,9 @@ if (isset($_POST['delete-employee'])) {
 
 	$profileDir = root() . "/uploads/images/{$employeeId}";
 	$filesDir = root() . "/uploads/201_files/{$employeeId}";
+	$transferDir = root() . "/uploads/transfer_requests/{$employeeId}";
 
-	foreach ([$profileDir, $filesDir] as $dir) {
+	foreach ([$profileDir, $filesDir, $transferDir] as $dir) {
 		if (is_dir($dir)) {
 			$files = array_diff(scandir($dir), ['.', '..']);
 			foreach ($files as $file) {

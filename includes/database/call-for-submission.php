@@ -292,93 +292,26 @@ function availableOutcomePhases($startYear, $endYear): array
     return $available;
 }
 
-function callOutcomeCountsByPhase($callId): array
+function submittedOutcomeYears($draftOnly = true): array
 {
-    $rows = query(
-        "SELECT po.`phase`, COUNT(po.`id`) AS `count`
-         FROM `project_outcomes` po
-         INNER JOIN `project_objectives` obj ON po.`objective_id` = obj.`id`
-         INNER JOIN `call_submission_projects` csp ON obj.`project_id` = csp.`id`
-         INNER JOIN `call_submissions` cs ON csp.`submission_id` = cs.`id`
-         WHERE cs.`call_id` = ?
-         GROUP BY po.`phase`",
-        [$callId]
-    );
-
-    $map = [];
-    if (is_array($rows)) {
-        foreach ($rows as $r) {
-            $map[$r['phase']] = (int) $r['count'];
-        }
+    if ($draftOnly) {
+        $rows = query(
+            "SELECT DISTINCT po.`target_year`
+             FROM `project_outcomes` po
+             INNER JOIN `project_objectives` obj ON po.`objective_id` = obj.`id`
+             INNER JOIN `call_submission_projects` csp ON obj.`project_id` = csp.`id`
+             INNER JOIN `call_submissions` cs ON csp.`submission_id` = cs.`id`
+             WHERE po.`target_year` IS NOT NULL AND cs.`status` = 'Draft'
+             ORDER BY po.`target_year` ASC"
+        );
+    } else {
+        $rows = query(
+            "SELECT DISTINCT `target_year`
+             FROM `project_outcomes`
+             WHERE `target_year` IS NOT NULL
+             ORDER BY `target_year` ASC"
+        );
     }
-
-    $call = callForSubmission($callId);
-    $available = ($call && !empty($call['start_year']) && !empty($call['end_year']))
-        ? availableOutcomePhases($call['start_year'], $call['end_year'])
-        : outcomePhases();
-
-    $result = [];
-    foreach ($available as $phaseKey => $meta) {
-        $year = $meta['year'] ?? null;
-        $syLabel = $meta['sy_label'] ?? ($year ? schoolYearLabel($year) : null);
-        $result[] = [
-            'phase' => $phaseKey,
-            'year' => $year,
-            'name' => $syLabel ? ($meta['short'] . ' (' . $syLabel . ')') : $meta['short'],
-            'color' => $meta['color'],
-            'count' => $map[$phaseKey] ?? 0,
-        ];
-    }
-
-    return $result;
-}
-
-function callOutcomeCountsByYear($callId): array
-{
-    $rows = query(
-        "SELECT po.`target_year`, COUNT(po.`id`) AS `count`
-         FROM `project_outcomes` po
-         INNER JOIN `project_objectives` obj ON po.`objective_id` = obj.`id`
-         INNER JOIN `call_submission_projects` csp ON obj.`project_id` = csp.`id`
-         INNER JOIN `call_submissions` cs ON csp.`submission_id` = cs.`id`
-         WHERE cs.`call_id` = ?
-         GROUP BY po.`target_year`
-         ORDER BY po.`target_year` ASC",
-        [$callId]
-    );
-
-    $map = [];
-    if (is_array($rows)) {
-        foreach ($rows as $r) {
-            $map[(int) $r['target_year']] = (int) $r['count'];
-        }
-    }
-
-    $call = callForSubmission($callId);
-    $years = ($call && !empty($call['start_year']) && !empty($call['end_year']))
-        ? callSpanYears($call['start_year'], $call['end_year'])
-        : array_keys($map);
-
-    $result = [];
-    foreach ($years as $yr) {
-        $result[] = [
-            'year' => (int) $yr,
-            'name' => schoolYearLabel($yr),
-            'count' => $map[(int) $yr] ?? 0,
-        ];
-    }
-
-    return $result;
-}
-
-function submittedOutcomeYears(): array
-{
-    $rows = query(
-        "SELECT DISTINCT `target_year`
-         FROM `project_outcomes`
-         WHERE `target_year` IS NOT NULL
-         ORDER BY `target_year` ASC"
-    );
 
     return is_array($rows) ? array_map(static fn($r) => (int) $r['target_year'], $rows) : [];
 }
@@ -647,24 +580,6 @@ function callForSubmission($id)
     );
 }
 
-function activeCallForSubmissions(): array
-{
-    $rows = query(
-        "SELECT cfs.*, CONCAT(
-                e.`last_name`,
-                ', ',
-                e.`first_name`,
-                IF(e.`middle_name` IS NOT NULL AND TRIM(e.`middle_name`) != '', CONCAT(' ', LEFT(e.`middle_name`, 1), '.'), '')
-            ) AS `created_by_name`
-         FROM `call_for_submissions` cfs
-         LEFT JOIN `employees` e ON cfs.`created_by` = e.`id`
-         WHERE (cfs.`due_date` >= CURDATE() OR cfs.`due_date` IS NULL) AND cfs.`is_closed` = 0
-         ORDER BY cfs.`due_date` ASC, cfs.`created_at` DESC"
-    );
-
-    return is_array($rows) ? $rows : [];
-}
-
 function latestCallForSubmission()
 {
     return find(
@@ -763,70 +678,6 @@ function callNonSubmittedSchools($callId): array
     );
 
     return is_array($rows) ? $rows : [];
-}
-
-function callProjectCountsByAgenda($callId): array
-{
-    $rows = query(
-        "SELECT pa.`id`,
-                pa.`name`,
-                COUNT(csp.`id`) AS `count`
-         FROM `project_agendas` pa
-         LEFT JOIN (
-             SELECT p.`id`, p.`agenda_id`
-             FROM `call_submission_projects` p
-             INNER JOIN `call_submissions` cs ON p.`submission_id` = cs.`id`
-             WHERE cs.`call_id` = ?
-         ) csp ON pa.`id` = csp.`agenda_id`
-         GROUP BY pa.`id`, pa.`name`
-         ORDER BY pa.`id` ASC",
-        [$callId]
-    );
-
-    if (!is_array($rows)) {
-        return [];
-    }
-
-    return array_map(static function ($row) {
-        return [
-            'id' => (int) $row['id'],
-            'name' => $row['name'],
-            'count' => (int) $row['count'],
-        ];
-    }, $rows);
-}
-
-function callOutcomeCountsByAgenda($callId): array
-{
-    $rows = query(
-        "SELECT pa.`id`,
-                pa.`name`,
-                COUNT(po.`id`) AS `count`
-         FROM `project_agendas` pa
-         LEFT JOIN (
-             SELECT o.`id`, p.`agenda_id`
-             FROM `project_outcomes` o
-             INNER JOIN `project_objectives` obj ON o.`objective_id` = obj.`id`
-             INNER JOIN `call_submission_projects` p ON obj.`project_id` = p.`id`
-             INNER JOIN `call_submissions` cs ON p.`submission_id` = cs.`id`
-             WHERE cs.`call_id` = ?
-         ) po ON pa.`id` = po.`agenda_id`
-         GROUP BY pa.`id`, pa.`name`
-         ORDER BY pa.`id` ASC",
-        [$callId]
-    );
-
-    if (!is_array($rows)) {
-        return [];
-    }
-
-    return array_map(static function ($row) {
-        return [
-            'id' => (int) $row['id'],
-            'name' => $row['name'],
-            'count' => (int) $row['count'],
-        ];
-    }, $rows);
 }
 
 function callProjectsByAgenda($callId, $agendaId, $schoolId = null): array
@@ -978,11 +829,6 @@ function callSubmissions($callId, $status = null): array
     return is_array($rows) ? $rows : [];
 }
 
-function programSubmissions($callId): array
-{
-    return callSubmissions($callId);
-}
-
 function callSubmission($id)
 {
     if (empty($id)) {
@@ -1031,11 +877,6 @@ function callSubmission($id)
     );
 }
 
-function programSubmission($id)
-{
-    return callSubmission($id);
-}
-
 function callSubmissionBySchool($callId, $schoolId)
 {
     return find(
@@ -1070,11 +911,6 @@ function callSubmissionBySchool($callId, $schoolId)
          WHERE cs.`call_id` = ? AND cs.`school_id` = ? LIMIT 1",
         [$callId, $schoolId]
     );
-}
-
-function programSubmissionBySchool($callId, $schoolId)
-{
-    return callSubmissionBySchool($callId, $schoolId);
 }
 
 function createCallSubmission($callId, $schoolId)
@@ -1250,11 +1086,6 @@ function deleteCallSubmission($id)
     return delete('call_submissions', '`id` = ?', [$id]);
 }
 
-function deleteProgramSubmission($id)
-{
-    return deleteCallSubmission($id);
-}
-
 function countCallSubmissions($callId, $status = null): int
 {
     if (!empty($status) && $status === 'Finalized') {
@@ -1367,11 +1198,6 @@ function submissionProjectAgendaCompleteness($submissionId, $startYear = null, $
     ];
 }
 
-function countProgramSubmissions($callId): int
-{
-    return countCallSubmissions($callId);
-}
-
 function countCallAttachments($callId): int
 {
     $result = find(
@@ -1414,11 +1240,6 @@ function callSubmissionAttachments($submissionId): array
     return is_array($rows) ? $rows : [];
 }
 
-function programSubmissionAttachments($submissionId): array
-{
-    return callSubmissionAttachments($submissionId);
-}
-
 function callSubmissionAttachment($id)
 {
     if (empty($id)) {
@@ -1443,11 +1264,6 @@ function callSubmissionAttachment($id)
     );
 }
 
-function programSubmissionAttachment($id)
-{
-    return callSubmissionAttachment($id);
-}
-
 function createCallSubmissionAttachment($submissionId, $attachmentTypeId, $description, $fileName, $fileExtension)
 {
     return insert('call_submission_attachments', [
@@ -1459,29 +1275,14 @@ function createCallSubmissionAttachment($submissionId, $attachmentTypeId, $descr
     ]);
 }
 
-function createProgramSubmissionAttachment($submissionId, $attachmentTypeId, $description, $fileName = null, $fileExtension = null)
-{
-    return createCallSubmissionAttachment($submissionId, $attachmentTypeId, $description, $fileName, $fileExtension);
-}
-
 function deleteCallSubmissionAttachment($id)
 {
     return delete('call_submission_attachments', '`id` = ?', [$id]);
 }
 
-function deleteProgramSubmissionAttachment($id)
-{
-    return deleteCallSubmissionAttachment($id);
-}
-
 function deleteAllCallSubmissionAttachments($submissionId)
 {
     return delete('call_submission_attachments', '`submission_id` = ?', [$submissionId]);
-}
-
-function deleteAllProgramSubmissionAttachments($submissionId)
-{
-    return deleteAllCallSubmissionAttachments($submissionId);
 }
 
 function countCallSubmissionAttachments($submissionId): int
@@ -1491,11 +1292,6 @@ function countCallSubmissionAttachments($submissionId): int
         [$submissionId]
     );
     return (int) ($result['count'] ?? 0);
-}
-
-function countProgramSubmissionAttachments($submissionId): int
-{
-    return countCallSubmissionAttachments($submissionId);
 }
 
 // ========== Attachment Types (`submission_attachment_types`) ==========
@@ -1549,11 +1345,6 @@ function callSubmissionProjects($submissionId): array
     return is_array($rows) ? $rows : [];
 }
 
-function submissionProjects($submissionId): array
-{
-    return callSubmissionProjects($submissionId);
-}
-
 function callSubmissionProject($id)
 {
     if (empty($id)) {
@@ -1591,11 +1382,6 @@ function callSubmissionProject($id)
          WHERE csp.`id` = ? LIMIT 1",
         [$id]
     );
-}
-
-function submissionProject($id)
-{
-    return callSubmissionProject($id);
 }
 
 function createCallSubmissionProject($submissionId, $agendaId, $title, $startYear, $endYear, $createdBy)
@@ -1646,11 +1432,6 @@ function countCallSubmissionProjects($submissionId): int
         [$submissionId]
     );
     return (int) ($result['count'] ?? 0);
-}
-
-function countSubmissionProjects($submissionId): int
-{
-    return countCallSubmissionProjects($submissionId);
 }
 
 // ========== Project Objectives (`project_objectives`) ==========
@@ -1783,11 +1564,6 @@ function projectOutcomesByProject($projectId): array
     );
 
     return is_array($rows) ? $rows : [];
-}
-
-function projectOutcomes($projectId): array
-{
-    return projectOutcomesByProject($projectId);
 }
 
 function projectOutcome($id)
@@ -2114,8 +1890,9 @@ function deleteProjectOutcomeReviewsByOutcome($outcomeId)
     return delete('project_outcome_reviews', '`outcome_id` = ?', [$outcomeId]);
 }
 
-function submittedOutcomeSchools(): array
+function submittedOutcomeSchools($draftOnly = true): array
 {
+    $where = $draftOnly ? "WHERE cs.`status` = 'Draft'" : '';
     $rows = query(
         "SELECT DISTINCT sc.`id`, sc.`name`
          FROM `project_outcomes` po
@@ -2123,6 +1900,7 @@ function submittedOutcomeSchools(): array
          INNER JOIN `call_submission_projects` csp ON obj.`project_id` = csp.`id`
          INNER JOIN `call_submissions` cs ON csp.`submission_id` = cs.`id`
          INNER JOIN `schools` sc ON cs.`school_id` = sc.`id`
+         {$where}
          ORDER BY sc.`name` ASC"
     );
 
