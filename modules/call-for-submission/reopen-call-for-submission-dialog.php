@@ -20,7 +20,7 @@ if (!$canManage) {
 $callSubmissionId = isset($_GET['id']) ? (int) sanitize(decipher($_GET['id'])) : 0;
 $callSubmission = $callSubmissionId ? callForSubmission($callSubmissionId) : null;
 $title = 'Reopen Call for Submission';
-$message = 'Reopening this call for submission will enable uploading or updating of submitted data. Are you sure you want to continue?';
+$message = 'Reopening this call for submission will allow schools to start drafts, upload documents, and update unsubmitted plans again. Are you sure you want to continue?';
 
 if (!$callSubmission) {
     $title = 'Call for Submission Not Found';

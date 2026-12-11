@@ -30,7 +30,7 @@ $reviewBlockers = $reviewCheck ? $reviewCheck['blockers'] : [];
 $approvedProjectsCount = $reviewCheck ? (int) ($reviewCheck['approved_projects'] ?? 0) : 0;
 $totalCheckedProjects = $reviewCheck ? (int) ($reviewCheck['total_projects'] ?? 0) : 0;
 $unapprovedProjects = $reviewCheck ? ($reviewCheck['unapproved_projects'] ?? []) : [];
-$hasRequiredContent = $requiresDocs ? ($attCount > 0 || $projCount > 0) : ($projCount > 0);
+$hasRequiredContent = $projCount > 0;
 $canSubmit = $submission && $isOwner && !$isClosed && !$isAlreadySubmitted && $hasRequiredContent && $reviewGatePassed;
 ?>
 
@@ -56,9 +56,7 @@ $canSubmit = $submission && $isOwner && !$isClosed && !$isAlreadySubmitted && $h
                 <?php elseif (!$hasRequiredContent): ?>
                     <div class="alert alert-warning small mb-0">
                         <i class="fas fa-exclamation-triangle mr-1"></i>
-                        <?= $requiresDocs
-                            ? 'Please upload at least one document or add at least one project before finalizing.'
-                            : 'Please add at least one program or project before finalizing.' ?>
+                        Please add at least one program or project with CID/SGOD-approved outcomes before finalizing.
                     </div>
                 <?php else: ?>
                     <div class="alert alert-light border py-2 mb-3 small">

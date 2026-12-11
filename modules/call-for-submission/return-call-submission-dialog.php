@@ -45,12 +45,12 @@ $canReturn = $canRecommend && $submission && in_array($curStatus, ['Submitted', 
                         <div class="font-weight-bold text-dark text-uppercase"><?= e($submission['school_name']) ?></div>
                         <div class="text-muted"><?= e($submission['call_title']) ?></div>
                         <div class="mt-1">
-                            Current Status: <?php statusBadge($curStatus, $curStatus === 'Recommended' ? 'success' : 'primary') ?>
+                            Current Status: <?php statusBadge($curStatus, $curStatus === 'Recommended' ? 'info' : 'primary') ?>
                         </div>
                     </div>
 
                     <p class="small text-dark mb-2">
-                        Returning this submission to <strong>Draft</strong> unlocks it for the School Head to upload revised documents or update projects, objectives, and outcomes, then resubmit for your recommendation.
+                        Returning this submission to <strong>Draft</strong> unlocks it for the School Head to upload revised documents or update projects, objectives, and outcomes<?= !empty($submission['call_is_closed']) ? ' (even though this call is closed)' : '' ?>, then resubmit for your recommendation.
                     </p>
 
                     <div class="form-group mb-1">

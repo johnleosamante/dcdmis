@@ -255,14 +255,9 @@ if (isset($_POST['submit-call-submission'])) {
             throw new Exception('This submission is already finalized.');
         }
 
-        $attCount = countCallSubmissionAttachments($subId);
         $projCount = countCallSubmissionProjects($subId);
-        $callRequiresDocs = (bool) ($submission['call_requires_documents'] ?? true);
-        if (!$callRequiresDocs && $projCount === 0) {
+        if ($projCount === 0) {
             throw new Exception('Please add at least one program or project before finalizing your submission.');
-        }
-        if ($callRequiresDocs && $attCount === 0 && $projCount === 0) {
-            throw new Exception('Please upload at least one document or add at least one project before finalizing your submission.');
         }
 
         $reviewCheck = submissionFinalizationReviewCheck($subId);
@@ -550,7 +545,7 @@ if (isset($_POST['save-document-file'])) {
         }
 
         if (!(bool) ($cfs['requires_documents'] ?? true)) {
-            throw new Exception('This call for submission is for programs and projects only and does not require document uploads.');
+            throw new Exception('This call is an SIIP (School-Initiated Improvement Plan) and does not require document uploads.');
         }
 
         if ($existingSubmission && isSubmissionLockedStatus($existingSubmission['status'] ?? 'Draft')) {
@@ -567,6 +562,10 @@ if (isset($_POST['save-document-file'])) {
         }
 
         // Enforce single-file upload (`submission_file`)
+        if (isset($_FILES['submission_files'])) {
+            throw new Exception('Only one file can be uploaded at a time.');
+        }
+
         $fileEntry = null;
         if (isset($_FILES['submission_file'])) {
             if (is_array($_FILES['submission_file']['name'])) {
@@ -574,28 +573,6 @@ if (isset($_POST['save-document-file'])) {
             }
             if (($_FILES['submission_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
                 $fileEntry = $_FILES['submission_file'];
-            }
-        } elseif (isset($_FILES['submission_files']) && is_array($_FILES['submission_files']['name'])) {
-            $nonEmpty = [];
-            $count = count($_FILES['submission_files']['name']);
-            for ($i = 0; $i < $count; $i++) {
-                $err = $_FILES['submission_files']['error'][$i] ?? UPLOAD_ERR_NO_FILE;
-                if ($err === UPLOAD_ERR_NO_FILE) {
-                    continue;
-                }
-                $nonEmpty[] = [
-                    'name' => $_FILES['submission_files']['name'][$i],
-                    'type' => $_FILES['submission_files']['type'][$i] ?? '',
-                    'tmp_name' => $_FILES['submission_files']['tmp_name'][$i] ?? '',
-                    'error' => $err,
-                    'size' => $_FILES['submission_files']['size'][$i] ?? 0,
-                ];
-            }
-            if (count($nonEmpty) > 1) {
-                throw new Exception('Only one file can be uploaded at a time.');
-            }
-            if (count($nonEmpty) === 1) {
-                $fileEntry = $nonEmpty[0];
             }
         }
 

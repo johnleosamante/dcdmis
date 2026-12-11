@@ -44,6 +44,16 @@ $canAct = $canRecommend && $submission && $curStatus === 'Submitted';
                     <div class="alert alert-warning small mb-0">
                         <i class="fas fa-edit mr-1"></i> This submission is still in <strong>Draft</strong> status. The School Head must finalize and submit it first before recommendation.
                     </div>
+                <?php elseif ($curStatus === 'Approved'): ?>
+                    <div class="alert alert-success small mb-0">
+                        <i class="fas fa-check-circle mr-1"></i> This submission has already been <strong>Approved</strong> by the Schools Division Superintendent
+                        <?php if (!empty($submission['approved_by_name'])): ?>
+                            (<?= e($submission['approved_by_name']) ?>)
+                        <?php endif; ?>
+                        <?php if (!empty($submission['approved_at'])): ?>
+                            on <?= toDatetime($submission['approved_at'], ' ') ?>
+                        <?php endif; ?>.
+                    </div>
                 <?php elseif ($curStatus === 'Recommended'): ?>
                     <div class="alert alert-success small mb-0">
                         <i class="fas fa-check-double mr-1"></i> This submission has already been recommended

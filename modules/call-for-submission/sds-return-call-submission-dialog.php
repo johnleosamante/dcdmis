@@ -45,8 +45,16 @@ $canReturn = $canApprove && $submission && in_array($curStatus, ['Recommended', 
                     </div>
 
                     <p class="small text-dark mb-2">
-                        Returning this submission to <strong>Draft</strong> unlocks it for the School Head to make revisions, after which it will go back through ASDS recommendation and your approval.
+                        Returning this submission to <strong>Draft</strong> unlocks it for the School Head to make revisions<?= !empty($submission['call_is_closed']) ? ' (even though this call is closed)' : '' ?>, after which it will go back through ASDS recommendation and your approval.
                     </p>
+
+                    <?php if ($curStatus === 'Approved'): ?>
+                        <div class="alert alert-info py-2 px-3 small mb-3">
+                            <i class="fas fa-archive mr-1"></i>
+                            <strong>Revoking an Approved Submission:</strong>
+                            An immutable backup snapshot of the current approved baseline will be archived automatically, and any pending recalibration request on this submission will be cancelled.
+                        </div>
+                    <?php endif; ?>
 
                     <div class="form-group mb-1">
                         <label for="sds-return-remarks" class="small font-weight-bold mb-1">

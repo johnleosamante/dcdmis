@@ -73,7 +73,8 @@ foreach ($allCalls as $c) {
         $agendaCompleteness = $subId
             ? submissionProjectAgendaCompleteness($subId, $cfs['start_year'] ?? null, $cfs['end_year'] ?? null)
             : null;
-        $reviewSummary = $subId ? submissionOutcomeReviewSummary($subId) : null;
+        $reviewGate = $subId ? submissionFinalizationReviewCheck($subId) : null;
+        $reviewSummary = $reviewGate ? $reviewGate['summary'] : null;
         $needsAttention = (int) ($reviewSummary['outcomes_needing_attention'] ?? 0);
         $avgProgress = ($isApproved && !empty($projects)) ? submissionAverageProgress($subId) : 0.0;
         $avgProgressColor = projectProgressColor($avgProgress);
@@ -208,7 +209,10 @@ foreach ($allCalls as $c) {
                 <?php if ($isClosedForEdit): ?>
                     <div class="alert alert-light border text-center py-2 mb-<?= !$hasContent ? '0' : '3' ?> small">
                         <i class="fas fa-lock text-danger mr-1"></i>
-                        <strong>This call for submission has been closed.</strong> Further uploads or modifications are disabled.
+                        <strong>This call for submission has been closed.</strong>
+                        <?= $isApproved
+                            ? 'New submissions and plan edits are disabled; implementation progress updates and recalibration requests remain active below.'
+                            : 'Further uploads or modifications are disabled.' ?>
                     </div>
                 <?php endif; ?>
 
@@ -396,6 +400,32 @@ foreach ($allCalls as $c) {
                                             <?= $pillLabel ?>
                                         </span>
                                     <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php if ($isDraft && $reviewGate && $reviewGate['total_projects'] > 0):
+                            $appProjCnt = (int) $reviewGate['approved_projects'];
+                            $totProjCnt = (int) $reviewGate['total_projects'];
+                            $allProjApp = (bool) $reviewGate['allowed'];
+                            ?>
+                            <hr class="my-2">
+                            <div class="d-flex align-items-center justify-content-between flex-wrap">
+                                <div class="font-weight-bold text-muted text-uppercase mr-2 mb-1 mb-md-0">
+                                    <i class="fas fa-clipboard-check mr-1"></i>CID / SGOD Project Approval
+                                    (<?= $appProjCnt ?>/<?= $totProjCnt ?> approved):
+                                </div>
+                                <div>
+                                    <?php if ($allProjApp): ?>
+                                        <span class="badge badge-success px-2 py-1">
+                                            <i class="fas fa-check-circle mr-1"></i>All projects approved &middot; Ready to finalize
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="badge badge-warning px-2 py-1">
+                                            <i class="fas fa-hourglass-half mr-1"></i><?= $totProjCnt - $appProjCnt ?>
+                                            <?= ($totProjCnt - $appProjCnt) === 1 ? 'project' : 'projects' ?> pending CID/SGOD approval before finalization
+                                        </span>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         <?php endif; ?>
@@ -712,11 +742,9 @@ foreach ($allCalls as $c) {
                         <p class="lead mb-1">Your school has not started a submission for this call yet</p>
                         <p class="small text-muted mb-3">
                             <?php if ($requiresDocs): ?>
-                                Upload document files or add a project to begin a draft, then click <strong>Finalize &amp;
-                                    Submit</strong> when complete.
+                                Upload a document file or add a project to begin a draft. Once all projects are approved by CID/SGOD, click <strong>Finalize &amp; Submit</strong>.
                             <?php else: ?>
-                                No document upload is required. Add your additional programs or projects to begin a draft, then click
-                                <strong>Finalize &amp; Submit</strong> when complete.
+                                No document upload is required. Add your additional programs or projects to begin a draft. Once all projects are approved by CID/SGOD, click <strong>Finalize &amp; Submit</strong>.
                             <?php endif; ?>
                         </p>
                         <div class="d-flex justify-content-center flex-wrap">

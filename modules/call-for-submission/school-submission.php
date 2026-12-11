@@ -63,7 +63,8 @@ $agendaCompleteness = submissionProjectAgendaCompleteness(
     $submission['call_start_year'] ?? null,
     $submission['call_end_year'] ?? null
 );
-$reviewSummary = submissionOutcomeReviewSummary((int) $submission['id']);
+$reviewGate = submissionFinalizationReviewCheck((int) $submission['id']);
+$reviewSummary = $reviewGate['summary'];
 $needsAttention = (int) ($reviewSummary['outcomes_needing_attention'] ?? 0);
 $avgProgress = ($isApproved && !empty($projects)) ? submissionAverageProgress((int) $submission['id']) : 0.0;
 $avgProgressColor = projectProgressColor($avgProgress);
@@ -350,6 +351,32 @@ $backLink = ($isOwnerSchool && !$canManage)
                             <?= $pillLabel ?>
                         </span>
                     <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <?php if (!$isFinalized && $reviewGate['total_projects'] > 0):
+            $appProjCnt = (int) $reviewGate['approved_projects'];
+            $totProjCnt = (int) $reviewGate['total_projects'];
+            $allProjApp = (bool) $reviewGate['allowed'];
+            ?>
+            <hr class="my-3">
+            <div class="small d-flex align-items-center justify-content-between flex-wrap">
+                <div class="font-weight-bold text-muted text-uppercase mr-2 mb-1 mb-md-0">
+                    <i class="fas fa-clipboard-check mr-1"></i>CID / SGOD Project Approval
+                    (<?= $appProjCnt ?>/<?= $totProjCnt ?> approved):
+                </div>
+                <div>
+                    <?php if ($allProjApp): ?>
+                        <span class="badge badge-success px-2 py-1">
+                            <i class="fas fa-check-circle mr-1"></i>All projects approved &middot; Ready to finalize
+                        </span>
+                    <?php else: ?>
+                        <span class="badge badge-warning px-2 py-1">
+                            <i class="fas fa-hourglass-half mr-1"></i><?= $totProjCnt - $appProjCnt ?>
+                            <?= ($totProjCnt - $appProjCnt) === 1 ? 'project' : 'projects' ?> pending CID/SGOD approval before finalization
+                        </span>
+                    <?php endif; ?>
                 </div>
             </div>
         <?php endif; ?>

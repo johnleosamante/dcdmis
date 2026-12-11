@@ -32,7 +32,8 @@ if ($isSchoolOnlyDashboard) {
 
         $docComp = ($subIdCur && $requiresDocs) ? submissionAttachmentCompleteness($subIdCur) : null;
         $agComp = $subIdCur ? submissionProjectAgendaCompleteness($subIdCur, $cfs['start_year'] ?? null, $cfs['end_year'] ?? null) : null;
-        $revSum = $subIdCur ? submissionOutcomeReviewSummary($subIdCur) : null;
+        $revGate = $subIdCur ? submissionFinalizationReviewCheck($subIdCur) : null;
+        $revSum = $revGate ? $revGate['summary'] : null;
         $avgPct = ($subIdCur && $subStatus === 'Approved' && $projCount > 0) ? submissionAverageProgress($subIdCur) : 0.0;
         $pendingRecal = ($subIdCur && $subStatus === 'Approved') ? pendingRecalibrationRequest($subIdCur) : null;
         $backupCnt = $subIdCur ? countSubmissionBackups($subIdCur) : 0;
@@ -57,6 +58,9 @@ if ($isSchoolOnlyDashboard) {
             'proj_count' => $projCount,
             'doc_comp' => $docComp,
             'ag_comp' => $agComp,
+            'approved_projects' => $revGate ? (int) ($revGate['approved_projects'] ?? 0) : 0,
+            'total_checked_projects' => $revGate ? (int) ($revGate['total_projects'] ?? 0) : 0,
+            'review_gate_allowed' => $revGate ? (bool) ($revGate['allowed'] ?? false) : false,
             'needs_attention' => (int) ($revSum['outcomes_needing_attention'] ?? 0),
             'avg_progress' => $avgPct,
             'pending_recal' => $pendingRecal,
@@ -212,6 +216,15 @@ if ($isSchoolOnlyDashboard) {
                                                     <?php else: ?>
                                                         Projects: <strong><?= $row['proj_count'] ?></strong> encoded
                                                     <?php endif; ?>
+                                                </div>
+                                            <?php endif; ?>
+                                            <?php if ($st === 'Draft' && $row['total_checked_projects'] > 0): ?>
+                                                <div>
+                                                    <i class="fas fa-clipboard-check text-info mr-1"></i>
+                                                    CID/SGOD Approval:
+                                                    <strong class="<?= $row['review_gate_allowed'] ? 'text-success' : 'text-warning' ?>">
+                                                        <?= $row['approved_projects'] ?>/<?= $row['total_checked_projects'] ?>
+                                                    </strong> projects approved
                                                 </div>
                                             <?php endif; ?>
                                             <?php if ($row['needs_attention'] > 0): ?>

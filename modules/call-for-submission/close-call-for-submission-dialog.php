@@ -20,7 +20,7 @@ if (!$canManage) {
 $callSubmissionId = isset($_GET['id']) ? (int) sanitize(decipher($_GET['id'])) : 0;
 $callSubmission = $callSubmissionId ? callForSubmission($callSubmissionId) : null;
 $title = 'Close Call for Submission';
-$message = 'Closing this call for submission will no longer allow uploading or updating of data already submitted. Are you sure you want to continue?';
+$message = 'Closing this call for submission will disable new submissions and edits on unapproved drafts. Approved submissions will still allow project implementation progress logging, CID/SGOD monitoring feedback, and recalibration requests. Are you sure you want to continue?';
 
 if (!$callSubmission) {
     $title = 'Call for Submission Not Found';
